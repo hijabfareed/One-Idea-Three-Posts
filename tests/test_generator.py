@@ -18,6 +18,7 @@ def client_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:  # Supply a fake 
     monkeypatch.setenv("GEMINI_MODEL", "gemini-test-primary")  # Use synthetic identifiers that pass local syntax checks.
     monkeypatch.setenv("GEMINI_FALLBACK_MODEL_1", "gemini-test-first")  # Provide the first fallback for every isolated test.
     monkeypatch.setenv("GEMINI_FALLBACK_MODEL_2", "gemini-test-second")  # Provide the final fallback without reading private settings.
+    monkeypatch.delenv("GEMINI_TIMEOUT_SECONDS", raising=False)  # Isolate tests from any developer override.
     monkeypatch.setattr(generator, "load_dotenv", MagicMock())  # Prevent the loader from opening a local .env.
     client = MagicMock()  # Allow the fake SDK session to act as a context manager.
     monkeypatch.setattr(generator.genai, "Client", client)  # Intercept construction before any network-capable client exists.
@@ -40,7 +41,7 @@ def test_generates_all_drafts_with_one_structured_request(client_mock: MagicMock
     client_mock.assert_called_once()  # Verify only one SDK client is created.
     client_options = client_mock.call_args.kwargs  # Inspect the transport settings passed to the constructor.
     assert client_options["vertexai"] is False and client_options["api_key"] == "test-key-placeholder"  # Verify the Developer API uses the designated key.
-    assert client_options["http_options"].timeout == 30_000  # Enforce the requested timeout in milliseconds.
+    assert client_options["http_options"].timeout == 60_000  # Verify the default is sent in milliseconds.
     assert client_options["http_options"].retry_options.attempts == 1  # Ensure the request has no automatic retries.
     session.models.generate_content.assert_called_once()  # Keep all three drafts in one model call.
     request = session.models.generate_content.call_args.kwargs  # Inspect the actual model request.
@@ -171,3 +172,21 @@ def test_invalid_model_order_never_creates_client(client_mock: MagicMock, monkey
     with pytest.raises(generator.GenerationError, match=message):  # Require a useful validation message.
         generator.generate_drafts("idea", "tone")  # Exercise settings validation at the entry point.
     client_mock.assert_not_called()  # Invalid settings must never reach Gemini.
+
+
+@pytest.mark.parametrize(("seconds", "milliseconds"), [("1", 1_000), (" 45 ", 45_000), ("120", 120_000)])  # Exercise both bounds and a custom timeout.
+def test_timeout_override_reaches_sdk(client_mock: MagicMock, monkeypatch: pytest.MonkeyPatch, seconds: str, milliseconds: int) -> None:  # Verify the setting reaches the actual client options.
+    monkeypatch.setenv("GEMINI_TIMEOUT_SECONDS", seconds)  # Supply the timeout without editing local configuration.
+    request = client_mock.return_value.__enter__.return_value.models.generate_content  # Prepare a successful fake request.
+    request.return_value = _response('{"linkedin":"draft","x":"draft","instagram":"caption #Tag"}')  # Allow the function to return validated content.
+    generator.generate_drafts("idea", "tone")  # Run configuration through the public entry point.
+    options = client_mock.call_args.kwargs["http_options"]  # Inspect the settings sent to the SDK.
+    assert options.timeout == milliseconds and options.retry_options.attempts == 1  # Convert units without changing the retry budget.
+
+
+@pytest.mark.parametrize("seconds", ["", "0", "-1", "1.5", "NaN", "121", "1000"])  # Cover invalid formats and values outside the accepted range.
+def test_invalid_timeout_stops_before_client_creation(client_mock: MagicMock, monkeypatch: pytest.MonkeyPatch, seconds: str) -> None:  # Ensure invalid configuration is permanent.
+    monkeypatch.setenv("GEMINI_TIMEOUT_SECONDS", seconds)  # Inject the invalid setting into the isolated test environment.
+    with pytest.raises(generator.GenerationError, match="GEMINI_TIMEOUT_SECONDS must be a whole number from 1 to 120"):  # Require a clear configuration error.
+        generator.generate_drafts("idea", "tone")  # Exercise the same entry point the CLI will use.
+    client_mock.assert_not_called()  # Prevent requests with invalid timeout settings.

@@ -14,7 +14,8 @@ from validator import validate_drafts  # Apply the complete local validation pip
 
 
 _ENV_PATH = Path(__file__).resolve().with_name(".env")  # Scope dotenv lookup to this project.
-_TIMEOUT_MS = 30_000  # Give one request 30 seconds before the transport times out.
+_DEFAULT_TIMEOUT_SECONDS = 60  # Allow a slower model more time to return its first response.
+_MAX_TIMEOUT_SECONDS = 120  # Bound the time configured for each transport operation.
 _MODEL_VARIABLES = ("GEMINI_MODEL", "GEMINI_FALLBACK_MODEL_1", "GEMINI_FALLBACK_MODEL_2")  # Fix the attempt order while allowing configuration.
 _FALLBACK_HTTP_CODES = {408, 429, 500, 502, 503, 504}  # Limit fallback to explicitly eligible HTTP failures.
 _CONTENT_BLOCK_REASONS = {  # Stop on policy-related candidate failures even if partial text exists.
@@ -54,6 +55,13 @@ def _required_setting(name: str) -> str:  # Read one named setting without displ
     if not value:  # Stop before any request can be made with incomplete configuration.
         raise GenerationError(f"{name} is required.")
     return value  # Use the configured value for the request.
+
+
+def _timeout_ms() -> int:  # Convert the operator-facing timeout to the SDK's millisecond units.
+    setting = os.getenv("GEMINI_TIMEOUT_SECONDS", str(_DEFAULT_TIMEOUT_SECONDS)).strip()  # Use the default only when the setting is absent.
+    if not re.fullmatch(r"[0-9]{1,3}", setting) or not 1 <= int(setting) <= _MAX_TIMEOUT_SECONDS:  # Reject blank, fractional, nonnumeric, zero, and out-of-range values.
+        raise GenerationError(f"GEMINI_TIMEOUT_SECONDS must be a whole number from 1 to {_MAX_TIMEOUT_SECONDS}.")  # Report the allowed range without echoing the setting.
+    return int(setting) * 1_000  # Pass milliseconds to HttpOptions.
 
 
 def _model_unavailable(error: errors.APIError, model: str) -> bool:  # Require evidence that the status concerns this model.
@@ -108,6 +116,7 @@ def generate_drafts(idea: str, tone: str) -> Drafts:  # Try three configured mod
         raise GenerationError("All three model settings must contain valid Gemini model identifiers.")
     if len(set(models)) != len(models):  # Reject repeated models so fallback never retries the same model.
         raise GenerationError("Gemini model identifiers must be distinct.")
+    timeout_ms = _timeout_ms()  # Validate the timeout before a client can send a request.
 
     prompt = build_generation_prompt(idea, tone)  # Keep prompt assembly separate from transport and validation.
     config = types.GenerateContentConfig(  # Ask Gemini to return JSON with the same fields as the local model.
@@ -115,7 +124,7 @@ def generate_drafts(idea: str, tone: str) -> Drafts:  # Try three configured mod
         response_json_schema=Drafts.model_json_schema(),  # Pass the JSON Schema without weakening local checks.
     )
     http_options = types.HttpOptions(  # Set the request budget on the client.
-        timeout=_TIMEOUT_MS,  # The SDK expects milliseconds.
+        timeout=timeout_ms,  # Use the validated per-request transport timeout.
         retry_options=types.HttpRetryOptions(attempts=1),  # Count the first attempt and disable automatic retries.
     )
     with genai.Client(vertexai=False, api_key=api_key, http_options=http_options) as client:  # Reuse one Developer API session for the entire sequence.
