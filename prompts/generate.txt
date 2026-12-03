@@ -15,7 +15,7 @@ Input data (JSON):
 
 ## Constraints
 
-- LinkedIn: Write a professional, informative draft in a few short, readable paragraphs. Stay relevant to the original idea and adapt the requested tone to a professional audience.
+- LinkedIn: Write a professional, informative draft in two to three short, readable paragraphs. Separate paragraphs with two newline escapes (\n\n) in the JSON string so they appear as blank lines when decoded. Do not write a single long paragraph. Stay relevant to the original idea and adapt the requested tone to a professional audience.
 - X: Write a concise draft that preserves the main idea and requested tone. Use strictly fewer than 280 characters (279 maximum), counting spaces, punctuation, and line breaks.
 - Instagram: Write an engaging, platform-appropriate caption with relevant hashtags. Preserve the original idea and requested tone.
 - Use only supported facts and claims. Do not invent statistics, achievements, or other details.

@@ -157,6 +157,12 @@ def test_platform_rules_and_json_only_output_match_schema() -> None:
     rules = dict(re.findall(r"^- (LinkedIn|X|Instagram): (.+)$", constraints, re.MULTILINE))
     # Require professional, paragraph-based LinkedIn content.
     assert "professional" in rules["LinkedIn"] and "short" in rules["LinkedIn"] and "paragraphs" in rules["LinkedIn"]
+    # Require an explicit paragraph count and forbid the single-paragraph format seen in live drafts.
+    assert "two to three" in rules["LinkedIn"] and "Do not write a single long paragraph" in rules["LinkedIn"]
+    # Require JSON-escaped blank lines while keeping the original relevance and tone instructions.
+    assert r"\n\n" in rules["LinkedIn"] and "JSON string" in rules["LinkedIn"]
+    # Keep the drafting guidance tied to the supplied idea and tone.
+    assert all(term in rules["LinkedIn"] for term in ("informative", "original idea", "requested tone"))
     # Keep both descriptions of the X boundary consistent.
     assert "fewer than 280" in rules["X"] and "279 maximum" in rules["X"]
     # Require platform-specific caption tags.
