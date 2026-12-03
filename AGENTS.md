@@ -64,7 +64,7 @@ Run the local tests with `uv run --locked python -m pytest -v`.
 ## Development rules
 
 - Obtain explicit approval before starting the next major phase, committing, or pushing.
-- Use clear inline comments on each substantive Python statement wherever syntax permits. Explain what each file and function contributes to the workflow.
+- Put a meaningful explanatory comment immediately above every substantive Python statement wherever syntactically appropriate. Match the statement's indentation and use beginner-friendly, professional English to explain the statement's purpose and how it works. Ordinary right-side explanatory comments are prohibited in application and test files. Leave functional directives such as type ignores and lint suppressions in their required positions.
 - Parse JSON and validate strict types and fields before applying independent X length and Instagram hashtag checks. Preserve the original X text during validation.
 - Keep final stdout limited to the three-field JSON object on successful runs. Send diagnostics to stderr.
 - Keep keys in local environment configuration. Never print credentials or include them in Git, examples, screenshots, or reports.

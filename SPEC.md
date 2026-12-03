@@ -37,7 +37,7 @@ Idea and tone
 
 The CLI controls the fixed sequence. Gemini handles writing and qualitative assessment. Python handles argument validation, schema enforcement, counting, threshold decisions, and retry limits. The strict schema establishes the required fields and types before platform checks run. Any provider-side schema adaptation must be documented and retain the full local validation. Recheck the final result before serialization.
 
-Use clear errors for missing credentials, authentication failure, unsupported models, timeouts, connectivity problems, rate limits, empty responses, invalid JSON, invalid fields, platform failures, and exhausted rewrite attempts. Keep any transient retries bounded. Never silently truncate or alter X text to make it pass. Keep functions readable and explain each substantive Python statement with an inline comment wherever syntax permits.
+Use clear errors for missing credentials, authentication failure, unsupported models, timeouts, connectivity problems, rate limits, empty responses, invalid JSON, invalid fields, platform failures, and exhausted rewrite attempts. Keep any transient retries bounded. Never silently truncate or alter X text to make it pass. Keep functions readable and follow the preceding-comment convention in AGENTS.md.
 
 ## Gemini fallback policy
 
