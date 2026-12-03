@@ -12,3 +12,7 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."] # Make project modules importable with either pytest entry point.
+testpaths = ["tests"] # Limit default collection to the project's test directory.
