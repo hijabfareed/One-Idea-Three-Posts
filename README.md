@@ -6,7 +6,7 @@ This IEC Agentic AI Developer assignment will take an idea and tone and return t
 
 Open PowerShell in this directory. Use `uv` with its managed Python 3.12 runtime. Run `uv sync --locked` to install the locked development dependencies in the local environment. Run `uv run --locked python --version` to check which Python the project uses.
 
-`.env.example` lists the three proposed Gemini model IDs in priority order. When live verification is approved, add the three model variables to your ignored `.env` and keep your existing `GEMINI_API_KEY` there or in your shell environment. One key serves all three models. Existing shell values take precedence over the file.
+`.env.example` lists the approved order `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, and `gemini-3.1-flash-lite`. The public timeout example is 60 seconds. Update the model settings in your ignored `.env` while keeping your existing `GEMINI_API_KEY` private. One key serves all three models. Existing shell values take precedence over the file.
 
 ## Run the CLI
 
@@ -25,7 +25,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. Successful live CLI execution evidence and the reviewer are pending. See `SPEC.md` for the approved plan and `AGENTS.md` for development instructions.
+The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. The revised prompt and model order still need successful CLI captures, and the reviewer is pending.
 
 ## Independent live verification
 
@@ -46,3 +46,20 @@ The Gemini endpoint responded over HTTPS with certificate verification. The auth
 ### Phase 6 end-to-end CLI attempt
 
 The live CLI ran with “Improve warehouse handoffs” and “professional.” Hydrogen and Gemini 3.8 Flash returned HTTP 503. Gemini 3.6 Flash returned a service-side timeout. The CLI exhausted its three configured attempts, exited with status 1 after 88.238 seconds, and wrote diagnostics to stderr. Stdout was empty. The two additional samples were skipped because the first sample failed. The three successful runs and screenshots required for Track A remain pending.
+
+The user later ran the warehouse CLI successfully with `gemini-4-hydrogen` on attempt 1, producing three validated drafts and a 239-character X draft. Manual attempts for the educational and friendly samples later exhausted all three models in the previous configuration.
+
+### Phase 6.1 Flash-Lite verification
+
+Both requests used `gemini-3.5-flash-lite` with a 60-second transport timeout, no retries, and no cross-model fallback.
+
+| Direct request | Result | Elapsed | Input / output / total tokens |
+|---|---|---:|---:|
+| Minimal plain-text check | Returned exactly `OK` | 4.857 s | 8 / 1 / 9 |
+| AI-powered personalized learning for students, educational tone | Valid three-field JSON, 260-character X draft, and relevant Instagram hashtags | 6.093 s | 360 / 182 / 542 |
+
+The educational check ran through the generation and validation components directly. It did not run through the CLI. The lightweight model became the approved primary after passing both checks. Neither fallback was called during this verification, and successful generation with `gemini-3.1-flash-lite` remains unverified.
+
+### Phase 6.2 prompt and remaining evidence
+
+The successful warehouse and educational drafts each contained a single LinkedIn paragraph. The current prompt asks for two to three short, professional, informative paragraphs separated by two newline escapes (`\n\n`) in the JSON string. Keep live paragraph formatting as a quality check. Re-run the warehouse, educational, and friendly examples through the CLI after updating local configuration, inspect platform fit, and capture at least one complete successful run for submission.

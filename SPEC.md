@@ -15,6 +15,7 @@ The official deadline is Friday, 4 December 2026 at 11:59 PM. The PDF gives a 48
 - Generate all three drafts in one Gemini request where practical. Load credentials from the environment, including local `.env` values. Keep the model configurable through `GEMINI_MODEL`. Confirm actual account access, structured-output support, and SDK compatibility during integration before choosing a default or documenting an actual model.
 - Return a JSON object containing exactly `linkedin`, `x`, and `instagram`. Require strict, nonblank strings and reject unexpected fields.
 - LinkedIn requires a professional draft in a few short paragraphs. X requires a concise draft under 280 characters. Instagram requires a caption with relevant hashtags. LinkedIn length and Instagram hashtag count are left open by the assignment.
+- The generation prompt asks for two to three short LinkedIn paragraphs separated by two escaped newlines within the JSON string. Review paragraph quality during live verification using the exact template documented in `AGENTS.md`.
 - Independently check X length with Python `len()` on the original, unmodified string. Accept 279 and fail loudly at 280 or more. Python counts Unicode code points for this assignment. Independently check for hashtag presence on Instagram. Assess tone, relevance, and platform fit during live verification.
 - Keep successful stdout machine-readable. Write counts, review details, and errors to stderr. Invalid output or unsuccessful execution returns a nonzero exit status.
 
@@ -41,7 +42,7 @@ Use clear errors for missing credentials, authentication failure, unsupported mo
 
 ## Gemini fallback policy
 
-Require one `GEMINI_API_KEY` and three distinct Gemini model identifiers configured in `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL_1`, and `GEMINI_FALLBACK_MODEL_2`. The proposed order is Gemini 4 Hydrogen, Gemini 3.8 Flash, and Gemini 3.6 Flash. Account access and live compatibility require separate verification for each.
+Require one `GEMINI_API_KEY` and three distinct Gemini model identifiers configured in `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL_1`, and `GEMINI_FALLBACK_MODEL_2`. The approved order is `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, and `gemini-3.1-flash-lite`. The lightweight primary passed a direct structured generation check. Hydrogen previously passed a warehouse CLI run. Generation success with Gemini 3.1 Flash-Lite remains unverified. See the README for measured results and remaining CLI verification.
 
 Build one prompt and one response schema. Start with the primary model. Advance only after HTTP 408, 429, 500, 502, 503, or 504, a transport timeout or network failure, a confirmed model-specific availability error, or an empty response without a policy block. Authentication failures, ambiguous authorization failures, invalid requests, policy blocks, and invalid generated JSON, schema, or platform content stop immediately. If all three attempts encounter eligible failures, report exhaustion with the last safe failure category.
 
