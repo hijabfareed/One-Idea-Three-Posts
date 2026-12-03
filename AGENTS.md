@@ -23,3 +23,9 @@ Application run and test commands are pending implementation. Verify them before
 - Keep final stdout limited to the three-field JSON object on successful runs. Send diagnostics to stderr.
 - Keep keys in local environment configuration. Never print credentials or include them in Git, examples, screenshots, or reports.
 - Verify Track A before implementing the reviewer. Capture evidence from real executions and clearly label controlled tests.
+
+## Incremental Git commits
+
+- After approval, make one commit per logical change and include the tests that verify that change.
+- Run the relevant tests, stage only the intended paths, and inspect the staged diff before each commit. Keep credentials, virtual environments, and generated caches out of Git.
+- Use descriptive commit messages that reflect the work actually completed. Preserve existing history and record commits at their actual creation time.
