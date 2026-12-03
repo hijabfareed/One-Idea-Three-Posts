@@ -24,7 +24,7 @@ The official deadline is Friday, 4 December 2026 at 11:59 PM. The PDF gives a 48
 Idea and tone
   → CLI input validation
   → Prompt construction and input data
-  → Gemini structured generation
+  → Gemini structured generation with sequential model fallback
   → JSON parsing
   → Strict Pydantic schema validation
   → Independent platform validation
@@ -38,6 +38,14 @@ Idea and tone
 The CLI controls the fixed sequence. Gemini handles writing and qualitative assessment. Python handles argument validation, schema enforcement, counting, threshold decisions, and retry limits. The strict schema establishes the required fields and types before platform checks run. Any provider-side schema adaptation must be documented and retain the full local validation. Recheck the final result before serialization.
 
 Use clear errors for missing credentials, authentication failure, unsupported models, timeouts, connectivity problems, rate limits, empty responses, invalid JSON, invalid fields, platform failures, and exhausted rewrite attempts. Keep any transient retries bounded. Never silently truncate or alter X text to make it pass. Keep functions readable and explain each substantive Python statement with an inline comment wherever syntax permits.
+
+## Gemini fallback policy
+
+Require one `GEMINI_API_KEY` and three distinct Gemini model identifiers configured in `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL_1`, and `GEMINI_FALLBACK_MODEL_2`. The proposed order is Gemini 4 Hydrogen, Gemini 3.8 Flash, and Gemini 3.6 Flash. Account access and live compatibility require separate verification for each.
+
+Build one prompt and one response schema. Start with the primary model. Advance only after HTTP 408, 429, 500, 502, 503, or 504, a transport timeout or network failure, a confirmed model-specific availability error, or an empty response without a policy block. Authentication failures, ambiguous authorization failures, invalid requests, policy blocks, and invalid generated JSON, schema, or platform content stop immediately. If all three attempts encounter eligible failures, report exhaustion with the last safe failure category.
+
+Use one attempt per model, with SDK retries disabled and a 30-second transport timeout per request. Fallback changes models. A retry repeats the same model. Three requests are the maximum, and the transport timeout is not an end-to-end deadline. Report attempt numbers, model selection, and safe outcome categories on stderr. Successful assignment JSON remains limited to the three drafts.
 
 ## Track B contract
 
