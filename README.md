@@ -25,7 +25,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. The revised prompt and model order still need successful CLI captures, and the reviewer is pending.
+The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. Track A live execution is verified for all three samples. Screenshot files and the Track B reviewer are pending.
 
 ## Independent live verification
 
@@ -62,4 +62,28 @@ The educational check ran through the generation and validation components direc
 
 ### Phase 6.2 prompt and remaining evidence
 
-The successful warehouse and educational drafts each contained a single LinkedIn paragraph. The current prompt asks for two to three short, professional, informative paragraphs separated by two newline escapes (`\n\n`) in the JSON string. Keep live paragraph formatting as a quality check. Re-run the warehouse, educational, and friendly examples through the CLI after updating local configuration, inspect platform fit, and capture at least one complete successful run for submission.
+The earlier warehouse and educational drafts each contained a single LinkedIn paragraph. The current prompt asks for two to three short, professional, informative paragraphs separated by two newline escapes (`\n\n`) in the JSON string. Keep paragraph formatting as a live quality check.
+
+### Successful Track A CLI verification
+
+The [autonomous CLI transcript](evidence/track-a-live-cli.md) records the original commands, stdout, stderr, timings, and exit codes. All three runs succeeded on the first attempt with `gemini-3.5-flash-lite` and exited with code 0.
+
+| Idea | Tone | X characters | LinkedIn paragraphs | Elapsed |
+|---|---|---:|---:|---:|
+| Improve warehouse handoffs | Professional | 239 | 2 | 10.254 s |
+| AI-powered personalized learning for students | Educational | 251 | 2 | 9.882 s |
+| Digital transformation for small businesses | Friendly | 204 | 2 | 12.958 s |
+
+The saved JSON for all three runs passed strict validation. The captions contain relevant hashtags, and each result addresses its original idea and requested tone. The friendly LinkedIn draft says “We love helping local businesses,” which assumes a business voice the prompt did not specify. The transcript preserves the original wording.
+
+### Separate manual VS Code verification
+
+The student reported three independent successful runs, each on attempt 1 with `gemini-3.5-flash-lite`. Each output contained all three required fields, relevant Instagram hashtags, and blank-line-separated LinkedIn paragraphs.
+
+| Idea | Tone | Reported X characters | Reported LinkedIn paragraphs |
+|---|---|---:|---:|
+| Improve warehouse handoffs | Professional | 222 | 2 |
+| AI-powered personalized learning for students | Educational | 250 | 2 |
+| Digital transformation for small businesses | Friendly | 199 | 2 |
+
+The new screenshot files were not available in the workspace for independent review. Attach at least one genuine complete-run capture to the submission. Include the command, successful model, X count, and all three drafts. Keep the private configuration out of the capture.
