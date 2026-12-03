@@ -105,6 +105,6 @@ Mocked tests verify predictable behavior without a live API. They do not replace
 2. On approval, implement Track A in small, commented steps with deterministic tests.
 3. Verify Track A live, capture evidence, document the actual model and prompt, and audit credentials.
 4. On approval, implement and verify Track B, including evidence of a genuine rewrite.
-5. Review requirements and grading evidence, prepare the walkthrough, and obtain approval before committing or pushing. Guide Classroom submission and verify acceptance with the student.
+5. Review requirements and grading evidence, prepare the walkthrough, and obtain approval before publishing to GitHub. Guide Classroom submission and verify acceptance with the student.
 
-At each major checkpoint explain what changed, why it matters, how to verify it, the expected result, and what follows. Wait for approval before proceeding.
+At each major checkpoint explain what changed, why it matters, how to verify it, the expected result, and what follows. Obtain approval before starting the next major phase. Within an approved phase, perform routine work and make incremental local commits under the policy in `AGENTS.md`.

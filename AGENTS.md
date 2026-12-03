@@ -12,7 +12,8 @@ Assignment 03 will transform an idea and tone into structured LinkedIn, X, and I
 - The independent Free-tier check on 3 December 2026 used `google-genai` 3.7.0 with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. `gemini-4-hydrogen` timed out locally, `gemini-3.8-flash` returned HTTP 503, and `gemini-3.6-flash` returned HTTP 504. None returned drafts or usage metadata. Account-backed structured-output verification remains unresolved for all three. See the README for timing and verification scope.
 - The generation prompt below is verified by local rendering and tests.
 - Phase 4.1 listed all three configured models with `generateContent` support. The single minimal Hydrogen request returned HTTP 503, so the structured diagnostic was not run.
-- In the initial Phase 6 CLI run, Hydrogen and Gemini 3.8 Flash returned HTTP 503, and Gemini 3.6 Flash returned a service-side timeout. The CLI exited with status 1. The user later verified a successful warehouse CLI run with Hydrogen. Both successful samples used one LinkedIn paragraph, which motivated the stronger prompt below. CLI verification with the updated prompt and successful generation with Gemini 3.1 Flash-Lite remain pending.
+- In the initial Phase 6 CLI run, Hydrogen and Gemini 3.8 Flash returned HTTP 503, and Gemini 3.6 Flash returned a service-side timeout. The CLI exited with status 1. The user later verified a successful warehouse CLI run with Hydrogen. That run and the direct educational sample each used one LinkedIn paragraph, which motivated the stronger prompt below.
+- With the strengthened prompt, all three autonomous CLI samples succeeded on the first attempt with `gemini-3.5-flash-lite`. See `evidence/track-a-live-cli.md` for the exact output. The README separately records the student's manual results and screenshot status. Successful generation with Gemini 3.1 Flash-Lite remains unverified.
 
 ### Exact generation prompt template
 
@@ -65,7 +66,9 @@ Run the local tests with `uv run --locked python -m pytest -v`.
 
 ## Development rules
 
-- Obtain explicit approval before starting the next major phase, committing, or pushing.
+- Obtain explicit approval for each major phase. Before asking, read the project instructions and specification, propose the implementation plan, list the files in scope, and define measurable acceptance criteria.
+- Once a phase is approved, implement, test, debug, document, and make routine local commits autonomously. Use the available tools for technical work. Explain any concrete tool or permission limitation before asking the student to act.
+- Seek additional approval for work outside the phase scope, live requests beyond the approved budget, credential-related actions requiring user authorization, billing changes, significant architecture changes, destructive actions, and GitHub publication without existing authorization.
 - Put a meaningful explanatory comment immediately above every substantive Python statement wherever syntactically appropriate. Match the statement's indentation and use beginner-friendly, professional English to explain the statement's purpose and how it works. Ordinary right-side explanatory comments are prohibited in application and test files. Leave functional directives such as type ignores and lint suppressions in their required positions.
 - Parse JSON and validate strict types and fields before applying independent X length and Instagram hashtag checks. Preserve the original X text during validation.
 - Keep final stdout limited to the three-field JSON object on successful runs. Send diagnostics to stderr.
@@ -74,6 +77,7 @@ Run the local tests with `uv run --locked python -m pytest -v`.
 
 ## Incremental Git commits
 
-- After approval, make one commit per logical change and include the tests that verify that change.
-- Run the relevant tests, stage only the intended paths, and inspect the staged diff before each commit. Keep credentials, virtual environments, and generated caches out of Git.
-- Use descriptive commit messages that reflect the work actually completed. Preserve existing history and record commits at their actual creation time.
+- Make a local commit for each completed, testable milestone within the approved phase. Include related tests where needed to keep the milestone verifiable.
+- Check Git status and the relevant diff, run appropriate tests, and verify that credentials and private or generated files are excluded. Stage only the intended files, inspect the staged diff, make a descriptive commit, and verify its contents and the resulting Git status.
+- Preserve existing history and record commits at their actual creation time. Do not create empty or artificial commits, combine unrelated milestones, amend, squash, delete, or rewrite existing commits.
+- Keep GitHub pushes separate from local commits and obtain approval before publishing unless a push was explicitly authorized.
