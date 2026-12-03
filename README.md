@@ -12,7 +12,7 @@ Open PowerShell in this directory. Use `uv` with its managed Python 3.12 runtime
 
 The generator builds one prompt and requests structured JSON. It tries the listed models in order only after an eligible transient or model-specific failure, or an empty response without a policy block. A valid response ends the sequence. Authentication failures, policy blocks, invalid requests, and invalid draft content stop immediately.
 
-Each attempt uses a 30-second transport timeout and no SDK retries. The maximum is three generation requests. The timeout is per transport request and is not a deadline for the whole workflow. Attempt diagnostics go to stderr and the draft object contains only the three platform fields.
+Each attempt uses a 60-second transport timeout by default and no SDK retries. Optionally set `GEMINI_TIMEOUT_SECONDS` in your local `.env` or shell to a whole number from 1 to 120. The SDK receives milliseconds. The maximum is three generation requests. The timeout is per transport request and is not a deadline for the whole workflow. Attempt diagnostics go to stderr and the draft object contains only the three platform fields.
 
 ## Development status
 
@@ -20,7 +20,7 @@ The prompt, local validation, and Gemini fallback have automated coverage with a
 
 ## Independent live verification
 
-On 3 December 2026, the Free-tier check used `google-genai` 3.7.0, the idea “Improve warehouse handoffs,” and the tone “professional.” Each model received the same prompt and response configuration with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. Each model was attempted once in the order shown, without cross-model fallback.
+On 3 December 2026, the Free-tier check used `google-genai` 3.7.0, the idea “Improve warehouse handoffs,” and the tone “professional.” Each model received the same prompt and response configuration with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. Each model was attempted once in the order shown, without cross-model fallback. That baseline used the previous 30-second transport timeout.
 
 | Model | Transport result | Elapsed time |
 |---|---|---:|
@@ -29,3 +29,7 @@ On 3 December 2026, the Free-tier check used `google-genai` 3.7.0, the idea “I
 | `gemini-3.6-flash` | HTTP 504 gateway timeout | 29.384 s |
 
 None of the attempts returned draft JSON, a served model version, or token usage. Local draft validation did not run, so live structured-output compatibility, platform fit, and successful model access remain unverified. The mocked tests separately verify model switching and the three-attempt limit.
+
+### Phase 4.1 diagnostics
+
+The Gemini endpoint responded over HTTPS with certificate verification. The authenticated SDK model listing returned 28 entries in 1.751 seconds and showed all three configured models support `generateContent` for the project. Using a 60-second transport timeout, the single Hydrogen request for “Reply with the single word OK.” returned HTTP 503 in 8.304 seconds. This request had no response schema attached. The diagnostic stopped without sending the conditional structured request. No reply text, served model version, or token usage was available. Successful account-backed generation remains unverified.

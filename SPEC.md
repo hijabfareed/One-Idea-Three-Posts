@@ -45,7 +45,7 @@ Require one `GEMINI_API_KEY` and three distinct Gemini model identifiers configu
 
 Build one prompt and one response schema. Start with the primary model. Advance only after HTTP 408, 429, 500, 502, 503, or 504, a transport timeout or network failure, a confirmed model-specific availability error, or an empty response without a policy block. Authentication failures, ambiguous authorization failures, invalid requests, policy blocks, and invalid generated JSON, schema, or platform content stop immediately. If all three attempts encounter eligible failures, report exhaustion with the last safe failure category.
 
-Use one attempt per model, with SDK retries disabled and a 30-second transport timeout per request. Fallback changes models. A retry repeats the same model. Three requests are the maximum, and the transport timeout is not an end-to-end deadline. Report attempt numbers, model selection, and safe outcome categories on stderr. Successful assignment JSON remains limited to the three drafts.
+Use one attempt per model with SDK retries disabled. The transport timeout defaults to 60 seconds and accepts whole seconds from 1 to 120 through the optional `GEMINI_TIMEOUT_SECONDS` setting. Convert seconds to milliseconds for the SDK. Fallback changes models. A retry repeats the same model. Three requests are the maximum, and the transport timeout is not an end-to-end deadline. Report attempt numbers, model selection, and safe outcome categories on stderr. Successful assignment JSON remains limited to the three drafts.
 
 ## Track B contract
 
