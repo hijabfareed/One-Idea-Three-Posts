@@ -10,7 +10,8 @@ Assignment 03 will transform an idea and tone into structured LinkedIn, X, and I
 - Use the official `google-genai` SDK. Allow one request per model with SDK retries disabled. Default to a 60-second transport timeout. The optional `GEMINI_TIMEOUT_SECONDS` setting accepts whole seconds from 1 to 120. Switch models only on failures eligible under `SPEC.md`. Write safe attempt diagnostics to stderr and apply the existing local validator to every nonempty, unblocked response.
 - The independent Free-tier check on 3 December 2026 used `google-genai` 3.7.0 with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. `gemini-4-hydrogen` timed out locally, `gemini-3.8-flash` returned HTTP 503, and `gemini-3.6-flash` returned HTTP 504. None returned drafts or usage metadata. Account-backed structured-output verification remains unresolved for all three. See the README for timing and verification scope.
 - The generation prompt below is verified by local rendering and tests.
-- Phase 4.1 listed all three configured models with `generateContent` support. The single minimal Hydrogen request returned HTTP 503, so the structured diagnostic was not run. Live structured-output verification remains unresolved.
+- Phase 4.1 listed all three configured models with `generateContent` support. The single minimal Hydrogen request returned HTTP 503, so the structured diagnostic was not run.
+- In Phase 6, the live CLI exhausted all three attempts and exited with status 1. Hydrogen and Gemini 3.8 Flash returned HTTP 503, and Gemini 3.6 Flash returned a service-side timeout. See the README for the observed result. Successful live structured-output verification remains unresolved.
 
 ### Exact generation prompt template
 
@@ -57,7 +58,7 @@ Every field must contain a nonblank string. Include all three fields and no othe
 
 Use uv-managed Python 3.12. From this directory, `uv sync --locked` creates or synchronizes the development environment from the lockfile.
 
-Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` to run the CLI with local Gemini configuration. Use `uv run main.py --help` for arguments. Successful runs write the three validated JSON fields to stdout and diagnostics to stderr. Live CLI verification remains pending.
+Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` to run the CLI with local Gemini configuration. Use `uv run main.py --help` for arguments. Successful runs write the three validated JSON fields to stdout and diagnostics to stderr. The live CLI failure path was observed in Phase 6, and a successful live run remains pending.
 
 Run the local tests with `uv run --locked python -m pytest -v`.
 

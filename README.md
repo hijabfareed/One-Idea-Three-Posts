@@ -42,3 +42,7 @@ None of the attempts returned draft JSON, a served model version, or token usage
 ### Phase 4.1 diagnostics
 
 The Gemini endpoint responded over HTTPS with certificate verification. The authenticated SDK model listing returned 28 entries in 1.751 seconds and showed all three configured models support `generateContent` for the project. Using a 60-second transport timeout, the single Hydrogen request for “Reply with the single word OK.” returned HTTP 503 in 8.304 seconds. This request had no response schema attached. The diagnostic stopped without sending the conditional structured request. No reply text, served model version, or token usage was available. Successful account-backed generation remains unverified.
+
+### Phase 6 end-to-end CLI attempt
+
+The live CLI ran with “Improve warehouse handoffs” and “professional.” Hydrogen and Gemini 3.8 Flash returned HTTP 503. Gemini 3.6 Flash returned a service-side timeout. The CLI exhausted its three configured attempts, exited with status 1 after 88.238 seconds, and wrote diagnostics to stderr. Stdout was empty. The two additional samples were skipped because the first sample failed. The three successful runs and screenshots required for Track A remain pending.
