@@ -6,9 +6,10 @@ Assignment 03 will transform an idea and tone into structured LinkedIn, X, and I
 
 ## Model and prompt
 
-- Configure three distinct Gemini models through `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL_1`, and `GEMINI_FALLBACK_MODEL_2`. The proposed order is in `.env.example`. Account-backed verification remains pending for all three.
+- Configure three distinct Gemini models through `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL_1`, and `GEMINI_FALLBACK_MODEL_2`. Use the order in `.env.example` with one `GEMINI_API_KEY` in local configuration.
 - Use the official `google-genai` SDK. Allow one request per model, with a 30-second transport timeout and SDK retries disabled. Switch models only on failures eligible under `SPEC.md`. Write safe attempt diagnostics to stderr and apply the existing local validator to every nonempty, unblocked response.
-- The generation prompt below is verified by local rendering and tests. Live API verification is pending.
+- The independent Free-tier check on 3 December 2026 used `google-genai` 3.7.0 with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. `gemini-4-hydrogen` timed out locally, `gemini-3.8-flash` returned HTTP 503, and `gemini-3.6-flash` returned HTTP 504. None returned drafts or usage metadata. Account-backed structured-output verification remains unresolved for all three. See the README for timing and verification scope.
+- The generation prompt below is verified by local rendering and tests.
 
 ### Exact generation prompt template
 

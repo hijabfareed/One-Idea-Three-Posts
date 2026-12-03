@@ -16,4 +16,16 @@ Each attempt uses a 30-second transport timeout and no SDK retries. The maximum 
 
 ## Development status
 
-The prompt, local validation, and Gemini fallback have automated coverage with a mocked client. Live account access and structured-output verification remain pending for each proposed model. The CLI, reviewer, and live evidence are also pending. See `SPEC.md` for the approved plan and `AGENTS.md` for development instructions.
+The prompt, local validation, and Gemini fallback have automated coverage with a mocked client. The CLI, reviewer, and successful live execution evidence are pending. See `SPEC.md` for the approved plan and `AGENTS.md` for development instructions.
+
+## Independent live verification
+
+On 3 December 2026, the Free-tier check used `google-genai` 3.7.0, the idea “Improve warehouse handoffs,” and the tone “professional.” Each model received the same prompt and response configuration with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. Each model was attempted once in the order shown, without cross-model fallback.
+
+| Model | Transport result | Elapsed time |
+|---|---|---:|
+| `gemini-4-hydrogen` | Client-side timeout | 31.219 s |
+| `gemini-3.8-flash` | HTTP 503 | 1.431 s |
+| `gemini-3.6-flash` | HTTP 504 gateway timeout | 29.384 s |
+
+None of the attempts returned draft JSON, a served model version, or token usage. Local draft validation did not run, so live structured-output compatibility, platform fit, and successful model access remain unverified. The mocked tests separately verify model switching and the three-attempt limit.
