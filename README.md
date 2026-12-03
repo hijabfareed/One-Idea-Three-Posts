@@ -8,6 +8,15 @@ Open PowerShell in this directory. Use `uv` with its managed Python 3.12 runtime
 
 `.env.example` lists the three proposed Gemini model IDs in priority order. When live verification is approved, add the three model variables to your ignored `.env` and keep your existing `GEMINI_API_KEY` there or in your shell environment. One key serves all three models. Existing shell values take precedence over the file.
 
+## Run the CLI
+
+```powershell
+uv run main.py --help
+uv run main.py --idea "Improve warehouse handoffs" --tone "professional"
+```
+
+Both arguments are required and must contain non-whitespace text. A successful run writes UTF-8 JSON with exactly `linkedin`, `x`, and `instagram` on stdout. Model attempts, the X character count, and errors go to stderr. Exit status is 0 for success, 1 for a workflow failure, and 2 for invalid arguments.
+
 ## Gemini fallback
 
 The generator builds one prompt and requests structured JSON. It tries the listed models in order only after an eligible transient or model-specific failure, or an empty response without a policy block. A valid response ends the sequence. Authentication failures, policy blocks, invalid requests, and invalid draft content stop immediately.
@@ -16,7 +25,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The prompt, local validation, and Gemini fallback have automated coverage with a mocked client. The CLI, reviewer, and successful live execution evidence are pending. See `SPEC.md` for the approved plan and `AGENTS.md` for development instructions.
+The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. Successful live CLI execution evidence and the reviewer are pending. See `SPEC.md` for the approved plan and `AGENTS.md` for development instructions.
 
 ## Independent live verification
 

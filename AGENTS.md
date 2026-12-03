@@ -57,7 +57,9 @@ Every field must contain a nonblank string. Include all three fields and no othe
 
 Use uv-managed Python 3.12. From this directory, `uv sync --locked` creates or synchronizes the development environment from the lockfile.
 
-CLI execution instructions are pending implementation and live verification. Run the local tests with `uv run --locked python -m pytest -v`.
+Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` to run the CLI with local Gemini configuration. Use `uv run main.py --help` for arguments. Successful runs write the three validated JSON fields to stdout and diagnostics to stderr. Live CLI verification remains pending.
+
+Run the local tests with `uv run --locked python -m pytest -v`.
 
 ## Development rules
 
