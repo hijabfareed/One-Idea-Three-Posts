@@ -50,6 +50,8 @@ Use one attempt per model with SDK retries disabled. The transport timeout defau
 
 ## Track B contract
 
+Enable Track B only with `--review`. The request ceiling is one generation, three original reviews, six rewrites and six rescoring requests, for 16 logical requests or at most 48 model attempts with fallback. Invalid replacement content consumes one rewrite attempt, leaves the last valid text and feedback intact, and skips rescoring. Invalid review responses and terminal provider failures stop the workflow.
+
 Review each validated draft in the context of the original idea and tone. Validate structured reviewer scores and feedback. Score relevance, requested tone, platform suitability, clarity and readability, and overall content quality from 0 to 2 each. Python sums the scores. A total of 8 or more passes.
 
 Preserve passing drafts. Rewrite only drafts below 8, using their feedback, with at most two rewrite attempts per draft. Apply hard validation to each candidate before reevaluating it. Report unresolved failures explicitly. Keep all reviewer details separate from the final three-field JSON. Capture a genuine rewrite showing the original, score, threshold, feedback, decision, rewritten draft, new score, and final validation. A clearly labeled controlled weak input may be used with the real reviewer.

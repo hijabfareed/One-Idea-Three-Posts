@@ -64,6 +64,8 @@ Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` t
 
 Run the local tests with `uv run --locked python -m pytest -v`.
 
+Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `prompts/rewrite.txt`, accepts scores of at least 8/10, and allows up to two rewrites per weak platform. Invalid replacement content consumes an attempt without rescoring. Permanent failures and exhausted budgets end the run before stdout is written. The ceiling is 16 logical requests or 48 model attempts. Mocked tests verify the workflow. Live rewrite evidence requires a separately approved budget.
+
 ## Development rules
 
 - Obtain explicit approval for each major phase. Before asking, read the project instructions and specification, propose the implementation plan, list the files in scope, and define measurable acceptance criteria.

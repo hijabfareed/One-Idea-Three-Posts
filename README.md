@@ -17,6 +17,18 @@ uv run main.py --idea "Improve warehouse handoffs" --tone "professional"
 
 Both arguments are required and must contain non-whitespace text. A successful run writes UTF-8 JSON with exactly `linkedin`, `x`, and `instagram` on stdout. Model attempts, the X character count, and errors go to stderr. Exit status is 0 for success, 1 for a workflow failure, and 2 for invalid arguments.
 
+## Optional Track B review
+
+```powershell
+uv run main.py --idea "Improve warehouse handoffs" --tone "professional" --review
+```
+
+Track A remains the default. With `--review`, Gemini scores each draft on relevance, tone, platform suitability, clarity and readability, and content quality and factual integrity. Each score must be a strict integer from 0 to 2. Python calculates the total. A draft scoring at least 8/10 is accepted unchanged.
+
+A weaker draft receives up to two rewrite attempts. Each candidate must pass strict JSON and platform validation before rescoring. An invalid candidate spends one attempt, stays out of the output, and receives no score. The next rewrite uses the last valid text and feedback. An invalid review, terminal provider failure, or exhausted acceptance budget ends the command with a nonzero status and empty stdout.
+
+The worst case is 16 logical requests: one generation, three original reviews, six rewrites, and six rescoring requests. With up to three model attempts per logical request, the ceiling is 48 transport attempts. Scores, feedback, and progress go to stderr. Success emits the usual three-field JSON on stdout. Reviewer switching and rewriting are verified with mocked Gemini responses. A genuine live rewrite capture remains pending.
+
 ## Gemini fallback
 
 The generator builds one prompt and requests structured JSON. It tries the listed models in order only after an eligible transient or model-specific failure, or an empty response without a policy block. A valid response ends the sequence. Authentication failures, policy blocks, invalid requests, and invalid draft content stop immediately.
@@ -25,7 +37,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The CLI, prompt, local validation, and Gemini fallback have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. Track A live execution is verified for all three samples. Screenshot files and the Track B reviewer are pending.
+The CLI, prompts, local validation, Gemini fallback, and optional reviewer have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. Track A live execution is verified for all three samples. Screenshot files and live Track B evidence are pending.
 
 ## Independent live verification
 
