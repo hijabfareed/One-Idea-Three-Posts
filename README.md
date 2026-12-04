@@ -62,7 +62,7 @@ Mocked tests cover the normal CLI, request budget, and failure paths. In the [co
 
 The controlled run used five logical requests and seven model attempts. The Instagram review succeeded on Gemini 3.1 Flash-Lite after a 503 from Gemini 3.5 Flash-Lite and a timeout from Hydrogen.
 
-The [normal live Track B CLI run](evidence/track-b-live-cli.md) separately succeeded in 58.303 seconds with exit code 0. All initial drafts scored 10/10 and were accepted without rewriting. The final X draft had 200 characters. The run spent four logical requests and five model attempts, with Hydrogen recovering the Instagram review after a primary-model HTTP 503. Genuine graphical terminal screenshots remain pending.
+The [normal live Track B CLI run](evidence/track-b-live-cli.md) separately succeeded in 58.303 seconds with exit code 0. All initial drafts scored 10/10 and were accepted without rewriting. The final X draft had 200 characters. The run spent four logical requests and five model attempts, with Hydrogen recovering the Instagram review after a primary-model HTTP 503. Separate manual captures are listed below.
 
 ## Gemini fallback
 
@@ -72,7 +72,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The CLI, prompts, validation, fallback, and optional reviewer have automated coverage. Both regression commands passed 162 tests with zero failures, and the offline lockfile check passed. The exact prompts are recorded in `AGENTS.md`. Only a graphical capture of the controlled Track B rewrite remains outstanding.
+The CLI, prompts, validation, fallback, and optional reviewer have automated coverage. The earlier publication audit passed both regression commands with 162 tests and zero failures, and the offline lockfile check passed. The exact prompts are recorded in `AGENTS.md`. The final screenshot inventory includes a genuine controlled Track B rewrite.
 
 ## Independent live verification
 
@@ -148,8 +148,9 @@ These are separate manual executions. Their character counts and timings belong 
 | [Cybersecurity awareness, persuasive](output-screenshots/05-track-B-cybersecurity-persuasive.png) | All drafts accepted at 10/10, 275 X characters |
 | [Supply-chain agents, professional](output-screenshots/06-track-B-supply-chain-professional.png) | All drafts accepted at 10/10, 261 X characters |
 | [Regression command](output-screenshots/07-final-regression-testing-ss%2301.png) and [summary](output-screenshots/07-final-regression-testing-ss%2302.png) | 162 passed in 2.31 seconds |
+| [Controlled warehouse X rewrite](output-screenshots/08-track-B-live-rewrite-demonstration.png) | Gemini 3.5 Flash-Lite scored the fixture 7/10, rewrote it once, and accepted the validated 192-character replacement at 10/10 |
 
-The two Track B captures show acceptance without rewriting. The genuine controlled rewrite remains in the [live diagnostic transcript](evidence/track-b-live-review.md).
+The cybersecurity and supply-chain captures show acceptance without rewriting. In the separate manual warehouse diagnostic, the reviewer found the weak fixture overly simplistic and lacking professional depth. It recommended slightly expanding the draft while keeping it under 280 characters. The replacement passed hard validation, and LinkedIn and Instagram were unchanged. The [earlier controlled live transcript](evidence/track-b-live-review.md) records a different run.
 
 ### Optional Track B rewrite capture
 
