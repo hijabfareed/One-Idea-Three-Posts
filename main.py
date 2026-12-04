@@ -13,6 +13,9 @@ from pydantic import ValidationError
 # Reuse the approved model fallback and validation pipeline.
 from generator import GenerationError, generate_drafts
 
+# Run the reviewer only when the caller explicitly requests Track B.
+from reviewer import review_drafts
+
 
 # Validate an argument while preserving its original formatting.
 def _nonblank(value: str) -> str:
@@ -32,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--idea", required=True, type=_nonblank, help="Content idea for the three drafts.")
     # Require a nonblank tone.
     parser.add_argument("--tone", required=True, type=_nonblank, help="Writing tone to use across platforms.")
+    # Keep default Track A generation independent from the optional reviewer.
+    parser.add_argument("--review", action="store_true", help="Score and rewrite drafts below the Track B threshold.")
     # Use argparse's standard exit status for invalid usage.
     args = parser.parse_args(argv)
 
@@ -39,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         # Delegate prompting, fallback, timeout, and draft validation.
         drafts = generate_drafts(args.idea, args.tone)
+        # Apply Track B only after Track A returns valid drafts.
+        if args.review:
+            # Return reviewed content while leaving diagnostics on stderr.
+            drafts = review_drafts(args.idea, args.tone, drafts)
     # The generator's public error messages already omit raw provider details.
     except GenerationError as error:
         # Report an actionable failure without polluting stdout.
