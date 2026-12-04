@@ -149,4 +149,14 @@ These are separate manual executions. Their character counts and timings belong 
 | [Supply-chain agents, professional](output-screenshots/06-track-B-supply-chain-professional.png) | All drafts accepted at 10/10, 261 X characters |
 | [Regression command](output-screenshots/07-final-regression-testing-ss%2301.png) and [summary](output-screenshots/07-final-regression-testing-ss%2302.png) | 162 passed in 2.31 seconds |
 
-The two Track B captures show acceptance without rewriting. The genuine controlled rewrite remains in the [live diagnostic transcript](evidence/track-b-live-review.md). See the [submission checklist](evidence/submission-checklist.md) for the grading evidence and Classroom handoff.
+The two Track B captures show acceptance without rewriting. The genuine controlled rewrite remains in the [live diagnostic transcript](evidence/track-b-live-review.md).
+
+### Optional Track B rewrite capture
+
+After approval for the live request budget, run this from the repository root in the VS Code PowerShell terminal:
+
+```powershell
+uv run --locked python -u demonstrate_rewrite.py --live
+```
+
+This X-only diagnostic uses the saved warehouse draft set and labels its weak replacement as a fixture. It allows at most three logical requests and nine model attempts. A passing fixture ends the run without a rewrite. An invalid rewrite or a rescore below 8 ends the run without another rewrite. If a replacement is accepted, capture the command, fixture, initial score and feedback, actual replacement, character count, final score, and validation status. Save the original image as `output-screenshots/08-track-B-live-rewrite-demonstration.png`.
