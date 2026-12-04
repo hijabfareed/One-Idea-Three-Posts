@@ -8,24 +8,16 @@
 | Structured JSON (25) | Verified | The recorded runs contain exactly three nonblank string fields. Tests cover malformed JSON, duplicate and unexpected keys, strict types, and diagnostics on stderr. |
 | Platform-specific content (20) | Verified | Each saved run has two LinkedIn paragraphs and an X draft below 280 characters (239, 251, and 204). Instagram captions contain recognizable and relevant hashtags. A friendly LinkedIn line assumes an unspecified business voice and should be reviewed before posting. |
 | AGENTS.md documentation (15) | Verified | Purpose, configured model order, run commands, exact generation template, reviewer and rewrite templates, validation rules, and development policy are documented. |
-| Screenshot evidence (15) | Pending | No genuine screenshot files were available in the workspace during this audit. The transcripts supplement the required screenshot. |
-| Optional Track B reviewer and rewrite | Partially verified | The [normal live CLI run](track-b-live-cli.md) accepted all three drafts at 10/10 and verified Hydrogen recovery for Instagram review. The separate [controlled live diagnostic](track-b-live-review.md) records a genuine 7/10 to 10/10 rewrite, unchanged passing drafts, and 3.1 Flash-Lite fallback recovery. A genuine rewrite screenshot remains pending. |
+| Screenshot evidence (15) | Verified | Four genuine Track A captures in [the screenshot inventory](../README.md#final-vs-code-screenshots) show the commands, model diagnostics, character counts, and draft JSON. |
+| Optional Track B reviewer and rewrite | Partially verified | The [normal live CLI run](track-b-live-cli.md) and two manual captures show acceptance without rewriting. The [controlled live diagnostic](track-b-live-review.md) records a genuine 7/10 to 10/10 rewrite. A graphical capture of a genuine rewrite remains pending. |
 | n8n workflow export | Not applicable | The approved submission uses Python and a GitHub repository. |
 | Final publication and submission | Pending | Publish the final reviewed commits with authorization, verify repository access, and attach the link, AGENTS.md, and genuine screenshots in Google Classroom Assignment 3. |
 
 ## Screenshot inventory
 
-Use the original terminal screenshots. Multiple images may be needed for one complete run.
+Use [the eight original captures in the README inventory](../README.md#final-vs-code-screenshots). The warehouse image is one complete Track A run, the friendly image shows successful live generation fallback, and the final two images show the regression command and its 162-pass result. The supply-chain image shows reviewer results and the three draft fields, with the closing JSON brace outside the visible capture.
 
-| Suggested path | Content and priority |
-|---|---|
-| `screenshots/01-track-a-professional.png` | Required as one option for the complete Track A capture. Show the command, successful model, X count, and all three JSON drafts. |
-| `screenshots/02-track-a-educational.png` | Optional additional complete sample. Show the educational input, success, count, and output if an original capture is available. |
-| `screenshots/03-track-a-friendly.png` | Optional additional complete sample. Show the friendly input, success, count, and output if an original capture is available. |
-| `screenshots/04-track-b-review-and-rewrite.png` | Track B stretch evidence. Show the labeled fixture or original draft, score and threshold, feedback, rewrite decision, replacement, final score, and acceptance. |
-| `screenshots/05-final-test-results.png` | Optional supplementary capture of the actual passing test summary. |
-
-For the Track A screenshot requirement, any one complete sample can serve. Keep private configuration, credentials, and unrelated personal information outside every capture. The workspace contains the three live text transcripts and no screenshot substitutes.
+For a future Track B rewrite capture, show the weak draft, score and threshold, feedback, rewrite, final score, and acceptance. Keep private configuration and credentials out of view.
 
 ## Classroom handoff
 
