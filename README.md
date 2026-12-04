@@ -72,7 +72,7 @@ Each attempt uses a 60-second transport timeout by default and no SDK retries. O
 
 ## Development status
 
-The CLI, prompts, local validation, Gemini fallback, and optional reviewer have automated coverage without live generation. Run `uv run pytest -v` or `uv run --locked python -m pytest -v` to verify them. The exact generation template is recorded in `AGENTS.md`. Track A live execution is verified for all three samples. Screenshot files and live Track B evidence are pending.
+The CLI, prompts, validation, fallback, and optional reviewer have automated coverage. Both regression commands passed 162 tests with zero failures, and the offline lockfile check passed. The exact prompts are recorded in `AGENTS.md`. Only a graphical capture of the controlled Track B rewrite remains outstanding.
 
 ## Independent live verification
 
@@ -133,6 +133,20 @@ The student reported three independent successful runs, each on attempt 1 with `
 | AI-powered personalized learning for students | Educational | 250 | 2 |
 | Digital transformation for small businesses | Friendly | 199 | 2 |
 
-The new screenshot files were not available in the workspace for independent review. Attach at least one genuine complete-run capture to the submission. Include the command, successful model, X count, and all three drafts. Keep the private configuration out of the capture.
+The final screenshot set below records a later series of manual executions with its own character counts.
 
-See the [submission checklist](evidence/submission-checklist.md) for the rubric audit, evidence inventory, and Google Classroom handoff. Live Gemini availability can vary across runs. Original terminal screenshots were not available in this workspace.
+## Final VS Code screenshots
+
+These are separate manual executions. Their character counts and timings belong only to the captures below.
+
+| Capture | Observed result |
+|---|---|
+| [Warehouse handoffs, professional](output-screenshots/01-track-A-warehouse-professional.png.png) | Gemini 3.5 Flash-Lite, 200 X characters |
+| [Personalized learning, educational](output-screenshots/02-track-A-education-educational.png) | Gemini 3.5 Flash-Lite, 272 X characters |
+| [Small businesses, friendly](output-screenshots/03-track-A-business-friendly.png) | Gemini 4 Hydrogen recovered from a primary HTTP 503 on attempt 2, 269 X characters |
+| [Agentic AI automation, informative](output-screenshots/04-track-A-agentic-ai-informative.png) | Gemini 3.5 Flash-Lite, 211 X characters |
+| [Cybersecurity awareness, persuasive](output-screenshots/05-track-B-cybersecurity-persuasive.png) | All drafts accepted at 10/10, 275 X characters |
+| [Supply-chain agents, professional](output-screenshots/06-track-B-supply-chain-professional.png) | All drafts accepted at 10/10, 261 X characters |
+| [Regression command](output-screenshots/07-final-regression-testing-ss%2301.png) and [summary](output-screenshots/07-final-regression-testing-ss%2302.png) | 162 passed in 2.31 seconds |
+
+The two Track B captures show acceptance without rewriting. The genuine controlled rewrite remains in the [live diagnostic transcript](evidence/track-b-live-review.md). See the [submission checklist](evidence/submission-checklist.md) for the grading evidence and Classroom handoff.

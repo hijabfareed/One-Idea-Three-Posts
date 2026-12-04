@@ -130,6 +130,8 @@ Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `
 
 ## Development rules
 
+Genuine manual terminal captures are indexed in the README under Final VS Code screenshots. The Track A capture set includes Hydrogen generation after a primary-model failure. The two Track B captures show reviewer acceptance. The controlled rewrite is recorded separately, and a graphical capture of that rewrite remains pending.
+
 - Obtain explicit approval for each major phase. Before asking, read the project instructions and specification, propose the implementation plan, list the files in scope, and define measurable acceptance criteria.
 - Once a phase is approved, implement, test, debug, document, and make routine local commits autonomously. Use the available tools for technical work. Explain any concrete tool or permission limitation before asking the student to act.
 - Seek additional approval for work outside the phase scope, live requests beyond the approved budget, credential-related actions requiring user authorization, billing changes, significant architecture changes, destructive actions, and GitHub publication without existing authorization.
