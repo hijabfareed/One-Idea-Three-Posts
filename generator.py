@@ -7,6 +7,12 @@ import re
 # Keep progress diagnostics on stderr.
 import sys
 
+# Describe the prompt builder and response validator passed to the shared request.
+from collections.abc import Callable
+
+# Accept any approved Pydantic response contract.
+from pydantic import BaseModel
+
 # Locate the optional project .env independently of the working directory.
 from pathlib import Path
 
@@ -171,7 +177,7 @@ def _request_text(client: genai.Client, model: str, prompt: str, config: types.G
 
 
 # Try three configured models in order until one returns valid drafts.
-def generate_drafts(idea: str, tone: str) -> Drafts:
+def request_structured[T](build_prompt: Callable[[], str], schema: type[BaseModel], validate: Callable[[str], T]) -> T:
     # Keep configuration errors separate from provider failures.
     try:
         # Prefer existing variables and load literal values from this project's optional file.
@@ -197,13 +203,13 @@ def generate_drafts(idea: str, tone: str) -> Drafts:
     timeout_ms = _timeout_ms()
 
     # Keep prompt assembly separate from transport and validation.
-    prompt = build_generation_prompt(idea, tone)
+    prompt = build_prompt()
     # Ask Gemini to return JSON with the same fields as the local model.
     config = types.GenerateContentConfig(
         # Select structured JSON output.
         response_mime_type="application/json",
         # Pass the JSON Schema without weakening local checks.
-        response_json_schema=Drafts.model_json_schema(),
+        response_json_schema=schema.model_json_schema(),
     )
     # Set the request budget on the client.
     http_options = types.HttpOptions(
@@ -221,7 +227,7 @@ def generate_drafts(idea: str, tone: str) -> Drafts:
             # Only the private fallback signal can advance this loop.
             try:
                 # Apply the unchanged JSON, schema, and platform checks.
-                drafts = validate_drafts(_request_text(client, model, prompt, config))
+                drafts = validate(_request_text(client, model, prompt, config))
             # Record only the safe failure category.
             except _FallbackEligible as error:
                 # Send the safe failure reason to stderr before the loop advances.
@@ -246,3 +252,9 @@ def generate_drafts(idea: str, tone: str) -> Drafts:
             print(f"Gemini succeeded with {model} after {attempt} attempt(s).", file=sys.stderr)
             # Never call another model after valid output.
             return drafts
+
+
+# Keep the default generation path and its existing validation unchanged.
+def generate_drafts(idea: str, tone: str) -> Drafts:
+    # Defer prompt construction until after the shared client configuration is checked.
+    return request_structured(lambda: build_generation_prompt(idea, tone), Drafts, validate_drafts)
