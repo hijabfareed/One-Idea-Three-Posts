@@ -2,9 +2,34 @@
 
 This IEC Agentic AI Developer assignment will take an idea and tone and return three platform-specific drafts as JSON for LinkedIn, X, and Instagram.
 
+## How it works
+
+Track A validates the idea and tone, builds a platform-specific prompt, and asks Gemini for structured JSON. Python then parses and validates the response before checking the X length and Instagram hashtags. Track B optionally reviews each draft, rewrites weak drafts, and validates and rescores the revised content before returning it.
+
+**Stack:** Python 3.12, uv, the official Google Gen AI SDK, Pydantic, python-dotenv, and pytest. The CLI uses Python's standard-library argparse.
+
+| Project files | Responsibility |
+|---|---|
+| `main.py`, `generator.py` | CLI entry point, Gemini requests, and sequential fallback |
+| `prompts.py`, `prompts/` | UTF-8 templates and runtime JSON input |
+| `schemas.py`, `validator.py`, `reviewer.py` | Strict schemas, independent platform checks, and bounded Track B review |
+| `tests/` | Offline schema, prompt, CLI, Gemini, and reviewer tests |
+| `evidence/`, `AGENTS.md`, `SPEC.md` | Live records, operating instructions, and assignment requirements |
+
 ## Local setup
 
-Open PowerShell in this directory. Use `uv` with its managed Python 3.12 runtime. Run `uv sync --locked` to install the locked development dependencies in the local environment. Run `uv run --locked python --version` to check which Python the project uses.
+With Git and uv installed on Windows, open PowerShell and run:
+
+```powershell
+git clone https://github.com/hijabfareed/One-Idea-Three-Posts.git
+Set-Location One-Idea-Three-Posts
+uv python install 3.12
+uv sync --locked
+uv run --locked python --version
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+```
+
+From an existing checkout, start at the uv commands. Add your existing Gemini Developer API key to the local `.env` in your editor. Keep it out of Git, command arguments, terminal captures, and the public example.
 
 `.env.example` lists the approved order `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, and `gemini-3.1-flash-lite`. The public timeout example is 60 seconds. Update the model settings in your ignored `.env` while keeping your existing `GEMINI_API_KEY` private. One key serves all three models. Existing shell values take precedence over the file.
 
@@ -13,6 +38,8 @@ Open PowerShell in this directory. Use `uv` with its managed Python 3.12 runtime
 ```powershell
 uv run main.py --help
 uv run main.py --idea "Improve warehouse handoffs" --tone "professional"
+uv run main.py --idea "AI-powered personalized learning for students" --tone "educational"
+uv run main.py --idea "Digital transformation for small businesses" --tone "friendly"
 ```
 
 Both arguments are required and must contain non-whitespace text. A successful run writes UTF-8 JSON with exactly `linkedin`, `x`, and `instagram` on stdout. Model attempts, the X character count, and errors go to stderr. Exit status is 0 for success, 1 for a workflow failure, and 2 for invalid arguments.
@@ -105,3 +132,5 @@ The student reported three independent successful runs, each on attempt 1 with `
 | Digital transformation for small businesses | Friendly | 199 | 2 |
 
 The new screenshot files were not available in the workspace for independent review. Attach at least one genuine complete-run capture to the submission. Include the command, successful model, X count, and all three drafts. Keep the private configuration out of the capture.
+
+See the [submission checklist](evidence/submission-checklist.md) for the rubric audit, evidence inventory, and Google Classroom handoff. Live Gemini availability can vary across runs. A normal live Track B CLI execution and the original terminal captures remain unverified in this workspace.
