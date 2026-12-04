@@ -27,7 +27,13 @@ Track A remains the default. With `--review`, Gemini scores each draft on releva
 
 A weaker draft receives up to two rewrite attempts. Each candidate must pass strict JSON and platform validation before rescoring. An invalid candidate spends one attempt, stays out of the output, and receives no score. The next rewrite uses the last valid text and feedback. An invalid review, terminal provider failure, or exhausted acceptance budget ends the command with a nonzero status and empty stdout.
 
-The worst case is 16 logical requests: one generation, three original reviews, six rewrites, and six rescoring requests. With up to three model attempts per logical request, the ceiling is 48 transport attempts. Scores, feedback, and progress go to stderr. Success emits the usual three-field JSON on stdout. Reviewer switching and rewriting are verified with mocked Gemini responses. A genuine live rewrite capture remains pending.
+The worst case is 16 logical requests: one generation, three original reviews, six rewrites, and six rescoring requests. With up to three model attempts per logical request, the ceiling is 48 transport attempts. Scores, feedback, and progress go to stderr. Success emits the usual three-field JSON on stdout.
+
+### Track B verification
+
+Mocked tests cover the normal CLI, request budget, and failure paths. In the [controlled live diagnostic](evidence/track-b-live-review.md), a manually seeded weak warehouse X draft scored 7/10. Gemini 3.5 Flash-Lite rewrote it to 197 characters, the local validator passed it, and the rescore was 10/10. The original LinkedIn and Instagram drafts also scored 10/10 and stayed unchanged.
+
+The run used five logical requests and seven model attempts. The Instagram review succeeded on Gemini 3.1 Flash-Lite after a 503 from Gemini 3.5 Flash-Lite and a timeout from Hydrogen. The controlled diagnostic establishes a genuine live rewrite. Live verification of the normal end-to-end `--review` command and a genuine terminal screenshot remain pending.
 
 ## Gemini fallback
 

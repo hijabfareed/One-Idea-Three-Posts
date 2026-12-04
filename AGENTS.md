@@ -13,7 +13,7 @@ Assignment 03 will transform an idea and tone into structured LinkedIn, X, and I
 - The generation prompt below is verified by local rendering and tests.
 - Phase 4.1 listed all three configured models with `generateContent` support. The single minimal Hydrogen request returned HTTP 503, so the structured diagnostic was not run.
 - In the initial Phase 6 CLI run, Hydrogen and Gemini 3.8 Flash returned HTTP 503, and Gemini 3.6 Flash returned a service-side timeout. The CLI exited with status 1. The user later verified a successful warehouse CLI run with Hydrogen. That run and the direct educational sample each used one LinkedIn paragraph, which motivated the stronger prompt below.
-- With the strengthened prompt, all three autonomous CLI samples succeeded on the first attempt with `gemini-3.5-flash-lite`. See `evidence/track-a-live-cli.md` for the exact output. The README separately records the student's manual results and screenshot status. Successful generation with Gemini 3.1 Flash-Lite remains unverified.
+- With the strengthened prompt, all three autonomous Track A CLI samples succeeded on the first attempt with `gemini-3.5-flash-lite`. See `evidence/track-a-live-cli.md` for the exact output. The README separately records the student's manual results and screenshot status. Gemini 3.1 Flash-Lite later returned a valid Instagram review during the controlled Track B diagnostic.
 
 ### Exact generation prompt template
 
@@ -64,7 +64,7 @@ Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` t
 
 Run the local tests with `uv run --locked python -m pytest -v`.
 
-Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `prompts/rewrite.txt`, accepts scores of at least 8/10, and allows up to two rewrites per weak platform. Invalid replacement content consumes an attempt without rescoring. Permanent failures and exhausted budgets end the run before stdout is written. The ceiling is 16 logical requests or 48 model attempts. Mocked tests verify the workflow. Live rewrite evidence requires a separately approved budget.
+Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `prompts/rewrite.txt`, accepts scores of at least 8/10, and allows up to two rewrites per weak platform. Invalid replacement content consumes an attempt without rescoring. Permanent failures and exhausted budgets end the run before stdout is written. The ceiling is 16 logical requests or 48 model attempts. Mocked tests verify the CLI workflow. The controlled live rewrite in `evidence/track-b-live-review.md` improved a deliberately weak X draft from 7/10 to 10/10. A normal live `--review` run and genuine screenshot remain pending.
 
 ## Development rules
 
