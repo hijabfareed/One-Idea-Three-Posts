@@ -1,24 +1,45 @@
 # One Idea, Three Posts
 
-This IEC Agentic AI Developer assignment will take an idea and tone and return three platform-specific drafts as JSON for LinkedIn, X, and Instagram.
+## Project overview
 
-## How it works
+This Python CLI turns one content idea and a writing tone into three social media drafts for LinkedIn, X, and Instagram. It was built for IEC Week 3 Assignment 03.
 
-Track A validates the idea and tone, builds a platform-specific prompt, and asks Gemini for structured JSON. Python then parses and validates the response before checking the X length and Instagram hashtags. Track B optionally reviews each draft, rewrites weak drafts, and validates and rescores the revised content before returning it.
+## Key features
 
-**Stack:** Python 3.12, uv, the official Google Gen AI SDK, Pydantic, python-dotenv, and pytest. The CLI uses Python's standard-library argparse.
+- **Track A** generates three platform-specific drafts in one JSON object.
+- **Track B** optionally reviews each draft and rewrites drafts that score below the acceptance threshold.
+- **Gemini fallback** tries up to three configured models in order when an eligible request fails.
+- **Local validation** checks the response before any draft JSON is printed.
 
-| Project files | Responsibility |
+## Technology stack
+
+Python 3.12, uv, the official Google Gen AI SDK, Pydantic, python-dotenv, and pytest. The CLI uses Python's standard-library `argparse`.
+
+## Project architecture and workflow
+
+```text
+Idea and tone → platform prompt → Gemini structured response
+  → strict JSON and schema checks → local platform checks
+  → optional review, rewrite, and rescore → final three-field JSON
+```
+
+[AGENTS.md](AGENTS.md) documents the exact generation, review, and rewrite prompts. [SPEC.md](SPEC.md) records the assignment requirements and workflow rules.
+
+## Project structure and file responsibilities
+
+| Files | Responsibility |
 |---|---|
-| `main.py`, `generator.py` | CLI entry point, Gemini requests, and sequential fallback |
-| `prompts.py`, `prompts/` | UTF-8 templates and runtime JSON input |
-| `schemas.py`, `validator.py`, `reviewer.py` | Strict schemas, independent platform checks, and bounded Track B review |
-| `tests/` | Offline schema, prompt, CLI, Gemini, and reviewer tests |
-| `evidence/`, `AGENTS.md`, `SPEC.md` | Live records, operating instructions, and assignment requirements |
+| `main.py`, `generator.py` | CLI arguments, Gemini requests, and model fallback |
+| `prompts.py`, `prompts/` | Load templates and insert idea, tone, and review inputs as JSON data |
+| `schemas.py`, `validator.py` | Strict response schemas, JSON parsing, and independent platform checks |
+| `reviewer.py` | Score drafts and manage bounded rewrites |
+| `demonstrate_rewrite.py` | Run a controlled X-only rewrite demonstration |
+| `tests/` | Offline tests for the CLI, prompts, validation, fallback, and reviewer |
+| `evidence/`, `output-screenshots/` | Live transcripts and genuine terminal screenshots |
 
-## Local setup
+## Installation and configuration with Windows PowerShell
 
-With Git and uv installed on Windows, open PowerShell and run:
+With Git and uv installed, open PowerShell and run:
 
 ```powershell
 git clone https://github.com/hijabfareed/One-Idea-Three-Posts.git
@@ -29,11 +50,11 @@ uv run --locked python --version
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-From an existing checkout, start at the uv commands. Add your existing Gemini Developer API key to the local `.env` in your editor. Keep it out of Git, command arguments, terminal captures, and the public example.
+From an existing checkout, start at the uv commands. Open the local `.env` in your editor and set `GEMINI_API_KEY` to your Gemini Developer API key. The [public configuration example](.env.example) supplies the model order and timeout. Existing shell values take precedence over the file.
 
-`.env.example` lists the approved order `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, and `gemini-3.1-flash-lite`. The public timeout example is 60 seconds. Update the model settings in your ignored `.env` while keeping your existing `GEMINI_API_KEY` private. One key serves all three models. Existing shell values take precedence over the file.
+## Track A — Content generation
 
-## Run the CLI
+Track A is the default. Both arguments are required and must contain non-whitespace text. These examples use distinct ideas and tones:
 
 ```powershell
 uv run main.py --help
@@ -42,102 +63,82 @@ uv run main.py --idea "AI-powered personalized learning for students" --tone "ed
 uv run main.py --idea "Digital transformation for small businesses" --tone "friendly"
 ```
 
-Both arguments are required and must contain non-whitespace text. A successful run writes UTF-8 JSON with exactly `linkedin`, `x`, and `instagram` on stdout. Model attempts, the X character count, and errors go to stderr. Exit status is 0 for success, 1 for a workflow failure, and 2 for invalid arguments.
+Successful runs write only UTF-8 JSON to stdout. Model attempts, the X character count, and errors go to stderr. Exit status is 0 for success, 1 for a workflow failure, and 2 for invalid arguments.
 
-## Optional Track B review
+## Structured JSON output example
+
+An illustration of the output shape:
+
+```json
+{
+  "linkedin": "Clear shift handoffs help warehouse teams coordinate.\n\nUse a shared checklist to record open tasks and ownership.",
+  "x": "Start each warehouse shift with a clear handoff checklist. #Logistics",
+  "instagram": "Keep your warehouse shifts aligned with a shared handoff checklist. #WarehouseOperations #Logistics"
+}
+```
+
+## Platform-specific validation
+
+Python parses the response and uses strict Pydantic validation to require exactly `linkedin`, `x`, and `instagram`, each a nonblank string. It then checks the X length and Instagram hashtag independently.
+
+| Platform | Draft requirements |
+|---|---|
+| LinkedIn | The prompt asks for professional writing in two to three short paragraphs. Paragraph structure and tone are reviewed as content quality. |
+| X | Python counts characters in the original text, including whitespace and punctuation. The draft must be strictly under 280 characters. |
+| Instagram | Python checks that a recognizable hashtag is present. Hashtag relevance is a content-quality criterion. |
+
+## Track B — Reviewer and rewrite mechanism
 
 ```powershell
 uv run main.py --idea "Improve warehouse handoffs" --tone "professional" --review
 ```
 
-Track A remains the default. With `--review`, Gemini scores each draft on relevance, tone, platform suitability, clarity and readability, and content quality and factual integrity. Each score must be a strict integer from 0 to 2. Python calculates the total. A draft scoring at least 8/10 is accepted unchanged.
+Gemini scores five criteria: relevance, tone, platform suitability, clarity and readability, and content quality and factual integrity. Each score is a strict integer from 0 to 2. Python adds them and keeps drafts scoring **8/10 or higher** unchanged.
 
-A weaker draft receives up to two rewrite attempts. Each candidate must pass strict JSON and platform validation before rescoring. An invalid candidate spends one attempt, stays out of the output, and receives no score. The next rewrite uses the last valid text and feedback. An invalid review, terminal provider failure, or exhausted acceptance budget ends the command with a nonzero status and empty stdout.
+A weaker draft gets up to **two rewrite attempts** in the production workflow. A valid replacement is rescored. An invalid replacement uses an attempt and is discarded before rescoring. An invalid review, terminal provider failure, or exhausted rewrite budget ends the run with an error and empty stdout. Reviewer diagnostics go to stderr. Track B can use up to 16 logical requests, or 48 model attempts with fallback.
 
-The worst case is 16 logical requests: one generation, three original reviews, six rewrites, and six rescoring requests. With up to three model attempts per logical request, the ceiling is 48 transport attempts. Scores, feedback, and progress go to stderr. Success emits the usual three-field JSON on stdout.
+To reproduce the separate X-only diagnostic using a deliberately weak fixture and saved Track A drafts:
 
-### Track B verification
+```powershell
+uv run --locked python -u demonstrate_rewrite.py --live
+```
 
-Mocked tests cover the normal CLI, request budget, and failure paths. In the [controlled live diagnostic](evidence/track-b-live-review.md), a manually seeded weak warehouse X draft scored 7/10. Gemini 3.5 Flash-Lite rewrote it to 197 characters, the local validator passed it, and the rescore was 10/10. The original LinkedIn and Instagram drafts also scored 10/10 and stayed unchanged.
+This command makes live requests. It allows one review, one conditional rewrite, and one rescore, with at most nine model attempts. A passing fixture ends the diagnostic without rewriting.
 
-The controlled run used five logical requests and seven model attempts. The Instagram review succeeded on Gemini 3.1 Flash-Lite after a 503 from Gemini 3.5 Flash-Lite and a timeout from Hydrogen.
+## Gemini model fallback mechanism
 
-The [normal live Track B CLI run](evidence/track-b-live-cli.md) separately succeeded in 58.303 seconds with exit code 0. All initial drafts scored 10/10 and were accepted without rewriting. The final X draft had 200 characters. The run spent four logical requests and five model attempts, with Hydrogen recovering the Instagram review after a primary-model HTTP 503. Separate manual captures are listed below.
+| Order | Environment variable | Model |
+|---:|---|---|
+| 1 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| 2 | `GEMINI_FALLBACK_MODEL_1` | `gemini-4-hydrogen` |
+| 3 | `GEMINI_FALLBACK_MODEL_2` | `gemini-3.1-flash-lite` |
 
-## Gemini fallback
+The CLI switches to the next model on eligible failures, such as HTTP 503 or a transport timeout. Authentication errors, safety blocks, and invalid nonempty payloads do not trigger fallback. SDK retries are disabled. The default transport timeout is 60 seconds per attempt. Set `GEMINI_TIMEOUT_SECONDS` to a whole number from 1 to 120 to override it.
 
-The generator builds one prompt and requests structured JSON. It tries the listed models in order only after an eligible transient or model-specific failure, or an empty response without a policy block. A valid response ends the sequence. Authentication failures, policy blocks, invalid requests, and invalid draft content stop immediately.
+## Automated testing
 
-Each attempt uses a 60-second transport timeout by default and no SDK retries. Optionally set `GEMINI_TIMEOUT_SECONDS` in your local `.env` or shell to a whole number from 1 to 120. The SDK receives milliseconds. The maximum is three generation requests. The timeout is per transport request and is not a deadline for the whole workflow. Attempt diagnostics go to stderr and the draft object contains only the three platform fields.
+```powershell
+uv run pytest -v
+uv run --locked python -m pytest -v
+```
 
-## Development status
+Both commands passed **167 tests with zero failures**. The tests run offline and mock Gemini where needed. The regression screenshots below show an earlier genuine run of **162 tests**.
 
-The CLI, prompts, validation, fallback, and optional reviewer have automated coverage. The earlier publication audit passed both regression commands with 162 tests and zero failures, and the offline lockfile check passed. The exact prompts are recorded in `AGENTS.md`. The final screenshot inventory includes a genuine controlled Track B rewrite.
+## Verified live execution results
 
-## Independent live verification
+All three samples in the [Track A transcript](evidence/track-a-live-cli.md) succeeded with Gemini 3.5 Flash-Lite. Each had two LinkedIn paragraphs and an Instagram caption with relevant hashtags.
 
-On 3 December 2026, the Free-tier check used `google-genai` 3.7.0, the idea “Improve warehouse handoffs,” and the tone “professional.” Each model received the same prompt and response configuration with `application/json` and the JSON Schema from `Drafts.model_json_schema()`. Each model was attempted once in the order shown, without cross-model fallback. That baseline used the previous 30-second transport timeout.
-
-| Model | Transport result | Elapsed time |
+| Idea | Tone | X characters |
 |---|---|---:|
-| `gemini-4-hydrogen` | Client-side timeout | 31.219 s |
-| `gemini-3.8-flash` | HTTP 503 | 1.431 s |
-| `gemini-3.6-flash` | HTTP 504 gateway timeout | 29.384 s |
+| Improve warehouse handoffs | Professional | 239 |
+| AI-powered personalized learning for students | Educational | 251 |
+| Digital transformation for small businesses | Friendly | 204 |
 
-None of the attempts returned draft JSON, a served model version, or token usage. Local draft validation did not run, so live structured-output compatibility, platform fit, and successful model access remain unverified. The mocked tests separately verify model switching and the three-attempt limit.
+The [normal Track B CLI run](evidence/track-b-live-cli.md) accepted all three initial drafts at 10/10. Hydrogen completed the Instagram review after the primary returned HTTP 503. In the [separate controlled diagnostic](evidence/track-b-live-review.md), a weak X draft improved from **7/10 to 10/10** after one rewrite, and Gemini 3.1 Flash-Lite recovered the Instagram review after the first two models failed.
 
-### Phase 4.1 diagnostics
+## Output screenshots
 
-The Gemini endpoint responded over HTTPS with certificate verification. The authenticated SDK model listing returned 28 entries in 1.751 seconds and showed all three configured models support `generateContent` for the project. Using a 60-second transport timeout, the single Hydrogen request for “Reply with the single word OK.” returned HTTP 503 in 8.304 seconds. This request had no response schema attached. The diagnostic stopped without sending the conditional structured request. No reply text, served model version, or token usage was available. Successful account-backed generation remains unverified.
-
-### Phase 6 end-to-end CLI attempt
-
-The live CLI ran with “Improve warehouse handoffs” and “professional.” Hydrogen and Gemini 3.8 Flash returned HTTP 503. Gemini 3.6 Flash returned a service-side timeout. The CLI exhausted its three configured attempts, exited with status 1 after 88.238 seconds, and wrote diagnostics to stderr. Stdout was empty. The two additional samples were skipped because the first sample failed. The three successful runs and screenshots required for Track A remain pending.
-
-The user later ran the warehouse CLI successfully with `gemini-4-hydrogen` on attempt 1, producing three validated drafts and a 239-character X draft. Manual attempts for the educational and friendly samples later exhausted all three models in the previous configuration.
-
-### Phase 6.1 Flash-Lite verification
-
-Both requests used `gemini-3.5-flash-lite` with a 60-second transport timeout, no retries, and no cross-model fallback.
-
-| Direct request | Result | Elapsed | Input / output / total tokens |
-|---|---|---:|---:|
-| Minimal plain-text check | Returned exactly `OK` | 4.857 s | 8 / 1 / 9 |
-| AI-powered personalized learning for students, educational tone | Valid three-field JSON, 260-character X draft, and relevant Instagram hashtags | 6.093 s | 360 / 182 / 542 |
-
-The educational check ran through the generation and validation components directly. It did not run through the CLI. The lightweight model became the approved primary after passing both checks. Neither fallback was called during this verification, and successful generation with `gemini-3.1-flash-lite` remains unverified.
-
-### Phase 6.2 prompt and remaining evidence
-
-The earlier warehouse and educational drafts each contained a single LinkedIn paragraph. The current prompt asks for two to three short, professional, informative paragraphs separated by two newline escapes (`\n\n`) in the JSON string. Keep paragraph formatting as a live quality check.
-
-### Successful Track A CLI verification
-
-The [autonomous CLI transcript](evidence/track-a-live-cli.md) records the original commands, stdout, stderr, timings, and exit codes. All three runs succeeded on the first attempt with `gemini-3.5-flash-lite` and exited with code 0.
-
-| Idea | Tone | X characters | LinkedIn paragraphs | Elapsed |
-|---|---|---:|---:|---:|
-| Improve warehouse handoffs | Professional | 239 | 2 | 10.254 s |
-| AI-powered personalized learning for students | Educational | 251 | 2 | 9.882 s |
-| Digital transformation for small businesses | Friendly | 204 | 2 | 12.958 s |
-
-The saved JSON for all three runs passed strict validation. The captions contain relevant hashtags, and each result addresses its original idea and requested tone. The friendly LinkedIn draft says “We love helping local businesses,” which assumes a business voice the prompt did not specify. The transcript preserves the original wording.
-
-### Separate manual VS Code verification
-
-The student reported three independent successful runs, each on attempt 1 with `gemini-3.5-flash-lite`. Each output contained all three required fields, relevant Instagram hashtags, and blank-line-separated LinkedIn paragraphs.
-
-| Idea | Tone | Reported X characters | Reported LinkedIn paragraphs |
-|---|---|---:|---:|
-| Improve warehouse handoffs | Professional | 222 | 2 |
-| AI-powered personalized learning for students | Educational | 250 | 2 |
-| Digital transformation for small businesses | Friendly | 199 | 2 |
-
-The final screenshot set below records a later series of manual executions with its own character counts.
-
-## Final VS Code screenshots
-
-These are separate manual executions. Their character counts and timings belong only to the captures below.
+These separate manual runs have their own results.
 
 | Capture | Observed result |
 |---|---|
@@ -150,14 +151,8 @@ These are separate manual executions. Their character counts and timings belong 
 | [Regression command](output-screenshots/07-final-regression-testing-ss%2301.png) and [summary](output-screenshots/07-final-regression-testing-ss%2302.png) | 162 passed in 2.31 seconds |
 | [Controlled warehouse X rewrite](output-screenshots/08-track-B-live-rewrite-demonstration.png) | Gemini 3.5 Flash-Lite scored the fixture 7/10, rewrote it once, and accepted the validated 192-character replacement at 10/10 |
 
-The cybersecurity and supply-chain captures show acceptance without rewriting. In the separate manual warehouse diagnostic, the reviewer found the weak fixture overly simplistic and lacking professional depth. It recommended slightly expanding the draft while keeping it under 280 characters. The replacement passed hard validation, and LinkedIn and Instagram were unchanged. The [earlier controlled live transcript](evidence/track-b-live-review.md) records a different run.
+The controlled rewrite screenshot shows a **7/10 → 10/10** improvement and a **192-character** replacement. The cybersecurity and supply-chain captures show reviewer acceptance without a rewrite.
 
-### Optional Track B rewrite capture
+## Security and API key management
 
-After approval for the live request budget, run this from the repository root in the VS Code PowerShell terminal:
-
-```powershell
-uv run --locked python -u demonstrate_rewrite.py --live
-```
-
-This X-only diagnostic uses the saved warehouse draft set and labels its weak replacement as a fixture. It allows at most three logical requests and nine model attempts. A passing fixture ends the run without a rewrite. An invalid rewrite or a rescore below 8 ends the run without another rewrite. If a replacement is accepted, capture the command, fixture, initial score and feedback, actual replacement, character count, final score, and validation status. Save the original image as `output-screenshots/08-track-B-live-rewrite-demonstration.png`.
+Keep the real key in the ignored local `.env` or your shell environment. The public `.env.example` has a blank key placeholder. Keep credentials out of source code, Git, command arguments, logs, and screenshots. Review generated drafts for factual accuracy and organizational voice before posting.
