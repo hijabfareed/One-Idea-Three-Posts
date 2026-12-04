@@ -9,7 +9,7 @@
 | Platform-specific content (20) | Verified | Each saved run has two LinkedIn paragraphs and an X draft below 280 characters (239, 251, and 204). Instagram captions contain recognizable and relevant hashtags. A friendly LinkedIn line assumes an unspecified business voice and should be reviewed before posting. |
 | AGENTS.md documentation (15) | Verified | Purpose, configured model order, run commands, exact generation template, reviewer and rewrite templates, validation rules, and development policy are documented. |
 | Screenshot evidence (15) | Pending | No genuine screenshot files were available in the workspace during this audit. The transcripts supplement the required screenshot. |
-| Optional Track B reviewer and rewrite | Partially verified | Mocked tests cover normal CLI integration, scoring, rewrite limits, validation, and output separation. The [controlled live diagnostic](track-b-live-review.md) records a genuine 7/10 to 10/10 rewrite, unchanged passing drafts, and 3.1 Flash-Lite fallback recovery for Instagram review. A live normal CLI run and a genuine rewrite screenshot remain pending. |
+| Optional Track B reviewer and rewrite | Partially verified | The [normal live CLI run](track-b-live-cli.md) accepted all three drafts at 10/10 and verified Hydrogen recovery for Instagram review. The separate [controlled live diagnostic](track-b-live-review.md) records a genuine 7/10 to 10/10 rewrite, unchanged passing drafts, and 3.1 Flash-Lite fallback recovery. A genuine rewrite screenshot remains pending. |
 | n8n workflow export | Not applicable | The approved submission uses Python and a GitHub repository. |
 | Final publication and submission | Pending | Publish the final reviewed commits with authorization, verify repository access, and attach the link, AGENTS.md, and genuine screenshots in Google Classroom Assignment 3. |
 
@@ -25,7 +25,7 @@ Use the original terminal screenshots. Multiple images may be needed for one com
 | `screenshots/04-track-b-review-and-rewrite.png` | Track B stretch evidence. Show the labeled fixture or original draft, score and threshold, feedback, rewrite decision, replacement, final score, and acceptance. |
 | `screenshots/05-final-test-results.png` | Optional supplementary capture of the actual passing test summary. |
 
-For the Track A screenshot requirement, any one complete sample can serve. Keep private configuration, credentials, and unrelated personal information outside every capture. The workspace contains the two original text transcripts and no screenshot substitutes.
+For the Track A screenshot requirement, any one complete sample can serve. Keep private configuration, credentials, and unrelated personal information outside every capture. The workspace contains the three live text transcripts and no screenshot substitutes.
 
 ## Classroom handoff
 

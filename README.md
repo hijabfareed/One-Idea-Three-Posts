@@ -60,7 +60,9 @@ The worst case is 16 logical requests: one generation, three original reviews, s
 
 Mocked tests cover the normal CLI, request budget, and failure paths. In the [controlled live diagnostic](evidence/track-b-live-review.md), a manually seeded weak warehouse X draft scored 7/10. Gemini 3.5 Flash-Lite rewrote it to 197 characters, the local validator passed it, and the rescore was 10/10. The original LinkedIn and Instagram drafts also scored 10/10 and stayed unchanged.
 
-The run used five logical requests and seven model attempts. The Instagram review succeeded on Gemini 3.1 Flash-Lite after a 503 from Gemini 3.5 Flash-Lite and a timeout from Hydrogen. The controlled diagnostic establishes a genuine live rewrite. Live verification of the normal end-to-end `--review` command and a genuine terminal screenshot remain pending.
+The controlled run used five logical requests and seven model attempts. The Instagram review succeeded on Gemini 3.1 Flash-Lite after a 503 from Gemini 3.5 Flash-Lite and a timeout from Hydrogen.
+
+The [normal live Track B CLI run](evidence/track-b-live-cli.md) separately succeeded in 58.303 seconds with exit code 0. All initial drafts scored 10/10 and were accepted without rewriting. The final X draft had 200 characters. The run spent four logical requests and five model attempts, with Hydrogen recovering the Instagram review after a primary-model HTTP 503. Genuine graphical terminal screenshots remain pending.
 
 ## Gemini fallback
 
@@ -133,4 +135,4 @@ The student reported three independent successful runs, each on attempt 1 with `
 
 The new screenshot files were not available in the workspace for independent review. Attach at least one genuine complete-run capture to the submission. Include the command, successful model, X count, and all three drafts. Keep the private configuration out of the capture.
 
-See the [submission checklist](evidence/submission-checklist.md) for the rubric audit, evidence inventory, and Google Classroom handoff. Live Gemini availability can vary across runs. A normal live Track B CLI execution and the original terminal captures remain unverified in this workspace.
+See the [submission checklist](evidence/submission-checklist.md) for the rubric audit, evidence inventory, and Google Classroom handoff. Live Gemini availability can vary across runs. Original terminal screenshots were not available in this workspace.

@@ -126,7 +126,7 @@ Use `uv run main.py --idea "Improve warehouse handoffs" --tone "professional"` t
 
 Run the local tests with `uv run --locked python -m pytest -v`.
 
-Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `prompts/rewrite.txt`, accepts scores of at least 8/10, and allows up to two rewrites per weak platform. Invalid replacement content consumes an attempt without rescoring. Permanent failures and exhausted budgets end the run before stdout is written. The ceiling is 16 logical requests or 48 model attempts. Mocked tests verify the CLI workflow. The controlled live rewrite in `evidence/track-b-live-review.md` improved a deliberately weak X draft from 7/10 to 10/10. A normal live `--review` run and genuine screenshot remain pending.
+Add `--review` to opt into Track B. The reviewer uses `prompts/review.txt` and `prompts/rewrite.txt`, accepts scores of at least 8/10, and allows up to two rewrites per weak platform. Invalid replacement content consumes an attempt without rescoring. Permanent failures and exhausted budgets end the run before stdout is written. The ceiling is 16 logical requests or 48 model attempts. The controlled live rewrite in `evidence/track-b-live-review.md` improved a deliberately weak X draft from 7/10 to 10/10. The separate normal live run in `evidence/track-b-live-cli.md` accepted all three initial drafts at 10/10 and verified Hydrogen fallback for Instagram review. Genuine screenshots remain pending.
 
 ## Development rules
 
