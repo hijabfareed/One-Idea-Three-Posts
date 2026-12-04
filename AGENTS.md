@@ -2,37 +2,23 @@
 
 ## Workflow purpose
 
-IEC Week 3 Assignment 03 is a Python CLI that turns one content idea and one writing tone into drafts for LinkedIn, X, and Instagram. See the [README](README.md) for the project overview and [SPEC.md](SPEC.md) for the approved requirements.
+Generate LinkedIn, X, and Instagram drafts as structured JSON from one idea and one tone. Track A is the default generation workflow. Track B optionally reviews and rewrites weak drafts. Use [SPEC.md](SPEC.md) for approved requirements and acceptance criteria and [README.md](README.md) for usage context, live results, screenshots, and verification history.
 
-## Assignment requirements
+## Model configuration and fallback rules
 
-Track A takes a nonblank idea and tone. It produces exactly three JSON fields: `linkedin`, `x`, and `instagram`. LinkedIn should use professional language and two to three short paragraphs. X must be strictly under 280 characters. Instagram should be engaging and include relevant hashtags. Optional Track B scores and selectively rewrites drafts.
+Use the official `google-genai` SDK and one local key. Keep three distinct models in the order specified in [.env.example](.env.example):
 
-Demonstrate three distinct ideas and tones and capture a genuine complete execution. The verified runs and screenshots below record those results.
+1. `GEMINI_MODEL=gemini-3.5-flash-lite`
+2. `GEMINI_FALLBACK_MODEL_1=gemini-4-hydrogen`
+3. `GEMINI_FALLBACK_MODEL_2=gemini-3.1-flash-lite`
 
-## Workflow architecture
-
-```text
-Idea and tone → prompt template → Gemini structured response
-  → JSON parsing and strict schema → independent platform validation
-  → optional review, rewrite, and rescore → three-field JSON
-```
-
-## Gemini model configuration and fallback
-
-| Order | Environment variable | Model |
-|---|---|---|
-| Primary | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
-| First fallback | `GEMINI_FALLBACK_MODEL_1` | `gemini-4-hydrogen` |
-| Second fallback | `GEMINI_FALLBACK_MODEL_2` | `gemini-3.1-flash-lite` |
-
-Use the official `google-genai` SDK and three distinct models. Each logical request allows one attempt per model with SDK retries disabled. The transport timeout defaults to 60 seconds and accepts whole seconds from 1 to 120 via `GEMINI_TIMEOUT_SECONDS`. Switch models only on eligible failures under [SPEC.md](SPEC.md). Keep model diagnostics on stderr.
+Make one attempt per model with SDK retries disabled. Advance only on HTTP 408, 429, 500, 502, 503, or 504, transport timeout or connection failure, a confirmed model-specific availability error, or empty text without a policy block. Stop on authentication, unauthorized access, policy blocks, invalid requests, or invalid nonempty responses. Use a 60-second transport timeout by default. Allow whole seconds from 1 to 120 through `GEMINI_TIMEOUT_SECONDS`.
 
 ## Exact prompt templates
 
-### Exact generation prompt template
+Load the templates as UTF-8 and replace `{{INPUT_DATA_JSON}}` with a JSON object of runtime inputs. Keep the copies below synchronized with the source files.
 
-`build_generation_prompt(idea, tone)` reads `prompts/generate.txt` as UTF-8 and replaces the single `{{INPUT_DATA_JSON}}` marker with a JSON object containing the original idea and tone.
+### Generation prompt
 
 ```text
 ## Role
@@ -71,7 +57,7 @@ Return one valid JSON object with exactly these three fields:
 Every field must contain a nonblank string. Include all three fields and no other fields. Use this object as the only output structure.
 ```
 
-### Exact reviewer prompt template
+### Reviewer prompt
 
 ```text
 ## Role
@@ -102,7 +88,7 @@ Return exactly these fields. Each score must be an integer from 0 to 2. Feedback
 {"relevance": 2, "tone": 2, "platform": 2, "clarity": 2, "quality": 2, "feedback": "Actionable feedback for this draft."}
 ```
 
-### Exact rewrite prompt template
+### Rewrite prompt
 
 ```text
 ## Role
@@ -133,86 +119,78 @@ Return exactly one nonblank string field.
 {"draft": "Rewritten draft for the specified platform."}
 ```
 
-## Installation and configuration with Windows PowerShell
+## Setup and execution commands
 
-With Git and uv installed, run:
+Run these commands from the repository root in Windows PowerShell.
+
+### Environment setup
 
 ```powershell
-git clone https://github.com/hijabfareed/One-Idea-Three-Posts.git
-Set-Location One-Idea-Three-Posts
 uv python install 3.12
 uv sync --locked
-uv run --locked python --version
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-From an existing checkout, start with the uv commands. Add a Gemini Developer API key to your local `.env` in your editor. The [configuration example](.env.example) supplies the model order and timeout. Shell values take precedence over file values.
+Configure the API key locally. Existing shell values take precedence over the file.
 
-## Track A execution
+### Track A
 
 ```powershell
-uv run main.py --help
 uv run main.py --idea "Improve warehouse handoffs" --tone "professional"
-uv run main.py --idea "AI-powered personalized learning for students" --tone "educational"
-uv run main.py --idea "Digital transformation for small businesses" --tone "friendly"
 ```
 
-## Track B execution
+### Track B
 
 ```powershell
 uv run main.py --idea "Improve warehouse handoffs" --tone "professional" --review
 ```
 
-The reviewer scores relevance, tone, platform suitability, clarity and readability, and content quality and factual integrity. Each score is a strict integer from 0 to 2. Python computes the total and preserves drafts that score at least 8/10. Each weak draft gets at most two rewrites. Invalid candidates consume an attempt without rescoring. A valid replacement is rescored before acceptance. The ceiling is 16 logical requests or 48 model attempts. Permanent failures and exhausted budgets stop the CLI before draft JSON is printed.
+### Controlled rewrite demonstration
 
-## Controlled rewrite demonstration
+Run only within an explicitly approved live request budget.
 
 ```powershell
 uv run --locked python -u demonstrate_rewrite.py --live
 ```
 
-Run this only with approval for live requests. The diagnostic uses saved Track A drafts and a labeled weak X fixture. It allows one initial review, one conditional rewrite, and one rescore, for at most three logical requests and nine model attempts.
+## Workflow constraints and validation rules
 
-## Structured output and independent validation
+- Require a nonblank idea and tone. Parse JSON and validate strict types and fields before independent platform checks. Emit exactly three nonblank string fields: `linkedin`, `x`, and `instagram`.
+- Require professional LinkedIn copy with two to three short paragraphs in the prompt. Treat paragraph quality as a review criterion. Count X characters in Python on the unchanged text and reject lengths of 280 or more. Require a recognizable Instagram hashtag and assess relevance as content quality.
+- Score each platform independently on relevance, tone, platform fit, clarity, and content quality. Require strict integer scores from 0 to 2 and nonblank feedback. Sum the scores in Python and preserve drafts scoring at least 8/10.
+- Allow at most two production rewrites per weak draft. An invalid replacement consumes an attempt and skips rescoring. Validate and rescore valid replacements before acceptance. Stop on invalid review responses, permanent provider errors, or an exhausted rewrite budget.
+- Keep production Track B within 16 logical requests and 48 model attempts. Keep the controlled diagnostic within three logical requests and nine model attempts. It permits one conditional rewrite and one rescore.
+- Reserve stdout for the final three-field JSON. Send diagnostics to stderr. Return a nonzero exit status on failure and keep stdout empty.
 
-Use strict JSON parsing and schema validation before applying the platform checks. Preserve the original X text and count its characters, including whitespace and punctuation. Reject drafts at 280 characters or more. Require a recognizable Instagram hashtag. Assess LinkedIn paragraph structure and hashtag relevance as content quality. Successful stdout contains only the three validated fields. Send counts, reviewer feedback, and errors to stderr.
+## Coding-agent development instructions
 
-## Automated testing
+- Follow Spec-First development. Before starting a major phase, read the specification, propose the plan, list files in scope, define measurable acceptance criteria, and obtain explicit approval.
+- After approval, independently implement, test, debug, document, and make routine local commits. Explain concrete tool or permission limits before asking the student to act.
+- Obtain additional approval for work outside the phase, live requests beyond the approved budget, credential actions requiring authorization, billing changes, significant architecture changes, destructive actions, and GitHub publication without prior authorization.
+- Use verified Track A behavior as the baseline before changing Track B. Preserve genuine evidence and clearly label mocked runs and controlled fixtures.
+
+## Coding standards
+
+Put a meaningful, beginner-friendly comment immediately above every substantive Python statement wherever syntax permits. Match the indentation and explain the purpose and behavior. Keep functional directives in their required positions. Apply the same convention to application and test files.
+
+## Testing requirements
+
+Run the relevant automated checks before committing. For complete offline regression coverage, use:
 
 ```powershell
 uv run pytest -v
 uv run --locked python -m pytest -v
 ```
 
-Both offline suites passed **167 tests with zero failures**. The regression screenshots in the README show an earlier genuine run of 162 tests.
+Mock Gemini in automated tests. For documentation-only changes, verify affected links, commands, and exact prompt copies as applicable. Reuse current regression results when executable files are unchanged.
 
-## Verified live execution evidence
+## Incremental Git workflow
 
-- [Track A transcript](evidence/track-a-live-cli.md) records successful generation with Gemini 3.5 Flash-Lite for warehouse handoffs, personalized learning, and small-business digital transformation. The corresponding tones were professional, educational, and friendly.
-- The manual [warehouse](output-screenshots/01-track-A-warehouse-professional.png), [education](output-screenshots/02-track-A-education-educational.png), and [small-business](output-screenshots/03-track-A-business-friendly.png) screenshots are separate runs. The small-business capture shows Gemini 4 Hydrogen successfully generating drafts after a primary-model HTTP 503.
-- The [normal Track B transcript](evidence/track-b-live-cli.md) records three accepted drafts and a successful Hydrogen fallback for Instagram review. The [controlled live transcript](evidence/track-b-live-review.md) records Gemini 3.1 Flash-Lite succeeding at Instagram review.
-- The published [controlled rewrite screenshot](output-screenshots/08-track-B-live-rewrite-demonstration.png) shows Gemini 3.5 Flash-Lite improving the weak X fixture from 7/10 to 10/10. The 192-character replacement passed hard validation. LinkedIn and Instagram stayed unchanged.
-
-## Coding-agent development rules
-
-- Follow Spec-First development. Review the approved specification and acceptance criteria before changing implementation.
-
-- Obtain explicit approval for each major phase. Before asking, read the project instructions and specification, propose the implementation plan, list the files in scope, and define measurable acceptance criteria.
-- Once a phase is approved, implement, test, debug, document, and make routine local commits autonomously. Use the available tools for technical work. Explain any concrete tool or permission limitation before asking the student to act.
-- Seek additional approval for work outside the phase scope, live requests beyond the approved budget, credential-related actions requiring user authorization, billing changes, significant architecture changes, destructive actions, and GitHub publication without existing authorization.
-- Put a meaningful explanatory comment immediately above every substantive Python statement wherever syntactically appropriate. Match the statement's indentation and use beginner-friendly, professional English to explain the statement's purpose and how it works. Ordinary right-side explanatory comments are prohibited in application and test files. Leave functional directives such as type ignores and lint suppressions in their required positions.
-- Parse JSON and validate strict types and fields before applying independent X length and Instagram hashtag checks. Preserve the original X text during validation.
-- Keep final stdout limited to the three-field JSON object on successful runs. Send diagnostics to stderr.
-- Keep keys in local environment configuration. Never print credentials or include them in Git, examples, screenshots, or reports.
-- Use verified Track A behavior as the baseline for reviewer changes. Capture evidence from real executions and clearly label controlled tests.
-
-## Incremental Git commits
-
-- Make a local commit for each completed, testable milestone within the approved phase. Include related tests where needed to keep the milestone verifiable.
-- Check Git status and the relevant diff, run appropriate tests, and verify that credentials and private or generated files are excluded. Stage only the intended files, inspect the staged diff, make a descriptive commit, and verify its contents and the resulting Git status.
-- Preserve existing history and record commits at their actual creation time. Do not create empty or artificial commits, combine unrelated milestones, amend, squash, delete, or rewrite existing commits.
-- Keep GitHub pushes separate from local commits and obtain approval before publishing unless a push was explicitly authorized.
+- Make a local commit for each completed, testable milestone. Include related tests where needed.
+- Check status and the relevant diff, run appropriate tests, check for credentials and private or generated files, stage only intended paths, inspect the staged diff, and verify the commit and resulting status.
+- Preserve history. Use descriptive messages and actual commit times. Avoid empty or artificial commits and unrelated changes. Do not amend, squash, delete, or rewrite existing commits.
+- Keep publishing separate from local commits. Obtain explicit approval before pushing unless publication was already authorized.
 
 ## API key security
 
-Keep `GEMINI_API_KEY` in the ignored local `.env` or the shell environment. Use a blank placeholder in `.env.example`. Keep credentials out of code, Git, command arguments, logs, and screenshots.
+Keep `GEMINI_API_KEY` in the ignored local `.env` or the shell environment. Keep the example placeholder blank. Never expose credentials in Git, command arguments, logs, screenshots, examples, or reports.
