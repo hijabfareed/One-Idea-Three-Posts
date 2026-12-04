@@ -141,7 +141,7 @@ These are separate manual executions. Their character counts and timings belong 
 
 | Capture | Observed result |
 |---|---|
-| [Warehouse handoffs, professional](output-screenshots/01-track-A-warehouse-professional.png.png) | Gemini 3.5 Flash-Lite, 200 X characters |
+| [Warehouse handoffs, professional](output-screenshots/01-track-A-warehouse-professional.png) | Gemini 3.5 Flash-Lite, 200 X characters |
 | [Personalized learning, educational](output-screenshots/02-track-A-education-educational.png) | Gemini 3.5 Flash-Lite, 272 X characters |
 | [Small businesses, friendly](output-screenshots/03-track-A-business-friendly.png) | Gemini 4 Hydrogen recovered from a primary HTTP 503 on attempt 2, 269 X characters |
 | [Agentic AI automation, informative](output-screenshots/04-track-A-agentic-ai-informative.png) | Gemini 3.5 Flash-Lite, 211 X characters |
